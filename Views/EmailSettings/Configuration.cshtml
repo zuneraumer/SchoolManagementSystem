@@ -1,0 +1,85 @@
+@model SchoolManagment.Models.ViewModels.EmailConfigurationFormViewModel
+@{
+    ViewData["Title"] = "SMTP Configuration";
+}
+
+<h2 class="page-title">SMTP Configuration</h2>
+<p class="text-muted small">@Model.ConfigSourceHint</p>
+<p class="text-muted small">Environment variables (<code>SMTP_*</code>) override this database configuration when all required values are set. Password is encrypted at rest and never displayed.</p>
+
+<div class="alert alert-info small" style="max-width:720px;">
+    <strong>Use matching host + username.</strong>
+    <ul class="mb-0 mt-2">
+        <li><strong>Gmail (real inbox):</strong> Host <code>smtp.gmail.com</code>, Port <code>587</code>, Username = your Gmail, Password = <em>Google App Password</em> (16 characters). Enable SSL.</li>
+        <li><strong>Ethereal (test only):</strong> Host <code>smtp.ethereal.email</code> with the username/password from <a href="https://ethereal.email" target="_blank" rel="noopener">ethereal.email</a> — not your Gmail login.</li>
+    </ul>
+</div>
+
+<div class="card-panel" style="max-width:720px;">
+    <form asp-action="Configuration" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="SmtpHost" class="form-label"></label>
+            <input asp-for="SmtpHost" class="form-control" />
+            <span asp-validation-for="SmtpHost" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SmtpPort" class="form-label"></label>
+            <input asp-for="SmtpPort" class="form-control" />
+            <span asp-validation-for="SmtpPort" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+            @if (Model.HasPassword)
+            {
+                <div class="form-text">Leave blank to keep the existing encrypted password.</div>
+            }
+        </div>
+        <div class="mb-3">
+            <label asp-for="FromEmail" class="form-label"></label>
+            <input asp-for="FromEmail" class="form-control" />
+            <span asp-validation-for="FromEmail" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="FromName" class="form-label"></label>
+            <input asp-for="FromName" class="form-control" />
+            <span asp-validation-for="FromName" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-2">
+            <input asp-for="EnableSsl" class="form-check-input" />
+            <label asp-for="EnableSsl" class="form-check-label"></label>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+    </form>
+</div>
+
+<div class="card-panel mt-3" style="max-width:720px;">
+    <h5>Send Test Email</h5>
+    <form asp-action="SendTestEmail" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-8">
+            <label class="form-label">Recipient</label>
+            <input name="ToEmail" type="email" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-primary w-100">Send Test</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

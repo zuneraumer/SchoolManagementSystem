@@ -1,0 +1,38 @@
+@model SchoolManagment.Models.ViewModels.TeacherScopedFilterViewModel
+@{
+    ViewData["Title"] = "Homework";
+    var rows = ViewBag.Rows as IEnumerable<SchoolManagment.Models.ViewModels.HomeworkListItemViewModel>
+        ?? Enumerable.Empty<SchoolManagment.Models.ViewModels.HomeworkListItemViewModel>();
+}
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Homework</h2>
+    <a class="btn btn-primary" asp-action="HomeworkCreate">Create Homework</a>
+</div>
+<partial name="_ScopedFilter" model="Model" />
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Assigned</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in rows)
+            {
+                <tr>
+                    <td>@r.Title</td>
+                    <td>@r.ClassName @(r.Section is null ? "" : "- "+r.Section)</td>
+                    <td>@r.SubjectName</td>
+                    <td>@r.AssignedDate.ToString("dd-MMM-yyyy")</td>
+                    <td>@r.DueDate.ToString("dd-MMM-yyyy")</td>
+                    <td><span class="badge text-bg-secondary">@r.Status</span></td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="HomeworkDetails" asp-route-id="@r.Id">View</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="HomeworkEdit" asp-route-id="@r.Id">Edit</a>
+                        <form asp-action="HomeworkDuplicate" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-secondary">Duplicate</button></form>
+                        <form asp-action="HomeworkDelete" method="post" class="d-inline" onsubmit="return confirm('Delete homework?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (!rows.Any()) { <p class="text-muted mt-3 mb-0">No homework found.</p> }
+</div>

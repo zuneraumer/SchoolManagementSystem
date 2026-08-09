@@ -1,0 +1,83 @@
+@model SchoolManagment.Models.Assessment
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AssessmentTypeId" class="form-label">Assessment Type</label>
+        <select asp-for="AssessmentTypeId" class="form-select" asp-items="ViewBag.AssessmentTypes" id="AssessmentTypeId">
+            <option value="">-- Select Type --</option>
+        </select>
+        <input type="hidden" asp-for="AssessmentType" id="AssessmentType" />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var status in SchoolManagment.Models.RecordStatus.All)
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AcademicYear" class="form-label"></label>
+        <input asp-for="AcademicYear" class="form-control" placeholder="2025-2026" />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Term" class="form-label"></label>
+        <input asp-for="Term" class="form-control" placeholder="Term 1" />
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="ClassId" class="form-label"></label>
+    <select asp-for="ClassId" class="form-select" asp-items="ViewBag.Classes" id="ClassId">
+        <option value="">-- Select Class --</option>
+    </select>
+    <span asp-validation-for="ClassId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SubjectId" class="form-label"></label>
+    <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects" id="SubjectId">
+        <option value="">-- Select Subject --</option>
+    </select>
+    <span asp-validation-for="SubjectId" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="MaxMarks" class="form-label"></label>
+        <input asp-for="MaxMarks" class="form-control" id="MaxMarks" />
+        <span asp-validation-for="MaxMarks" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="PassingMarks" class="form-label"></label>
+        <input asp-for="PassingMarks" class="form-control" id="PassingMarks" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Weightage" class="form-label"></label>
+        <input asp-for="Weightage" class="form-control" id="Weightage" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="AssessmentDate" class="form-label"></label>
+        <input asp-for="AssessmentDate" class="form-control" type="date" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="ResultPublicationDate" class="form-label"></label>
+        <input asp-for="ResultPublicationDate" class="form-control" type="date" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DisplayOrder" class="form-label"></label>
+        <input asp-for="DisplayOrder" class="form-control" />
+    </div>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IncludedInFinalResult" class="form-check-input" id="IncludedInFinalResult" />
+    <label asp-for="IncludedInFinalResult" class="form-check-label"></label>
+</div>

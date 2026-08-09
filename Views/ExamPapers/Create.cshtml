@@ -1,0 +1,17 @@
+@model SchoolManagment.Models.ExamPaper
+@{
+    ViewData["Title"] = "Create Exam Paper";
+}
+
+<h2 class="page-title">Create Examination Paper</h2>
+<div class="card-panel" style="max-width:960px;">
+    <form asp-action="Create" method="post">
+        <partial name="_PaperForm" />
+        <button type="submit" class="btn btn-primary">Create Draft</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/exam-papers.js" asp-append-version="true"></script>
+}

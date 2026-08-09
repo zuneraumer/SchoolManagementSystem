@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - School Management</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        var hideSidebar = currentController.Equals("Account", StringComparison.OrdinalIgnoreCase)
+            && (currentAction.Equals("Login", StringComparison.OrdinalIgnoreCase)
+                || currentAction.Equals("StudentLogin", StringComparison.OrdinalIgnoreCase)
+                || currentAction.Equals("Signup", StringComparison.OrdinalIgnoreCase)
+                || currentAction.Equals("ForgotPassword", StringComparison.OrdinalIgnoreCase)
+                || currentAction.Equals("StudentForgotPassword", StringComparison.OrdinalIgnoreCase)
+                || currentAction.Equals("ResetPassword", StringComparison.OrdinalIgnoreCase)
+                || currentAction.Equals("AccessDenied", StringComparison.OrdinalIgnoreCase));
+    }
+
+    @if (hideSidebar)
+    {
+        <div class="auth-shell">
+            <div class="auth-shell-inner">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+                <main role="main">
+                    @RenderBody()
+                </main>
+            </div>
+            <footer class="auth-shell-footer">
+                <span class="text-muted small">&copy; 2026 School Management System</span>
+            </footer>
+        </div>
+    }
+    else
+    {
+        <div class="app-shell">
+            <aside class="app-sidebar" id="appSidebar">
+                <div class="sidebar-brand">
+                    <a asp-controller="Account" asp-action="Login">School Management</a>
+                    <button type="button" class="sidebar-close d-lg-none" id="sidebarClose" aria-label="Close menu">&times;</button>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a class="sidebar-link @(currentController == "Account" && currentAction == "Login" ? "active" : null)" asp-controller="Account" asp-action="Login">Login</a>
+                    <a class="sidebar-link @(currentController == "Account" && currentAction == "Signup" ? "active" : null)" asp-controller="Account" asp-action="Signup">Admin Signup</a>
+                    <a class="sidebar-link @(currentController == "Account" && (currentAction == "ForgotPassword" || currentAction == "StudentForgotPassword" || currentAction == "ResetPassword") ? "active" : null)" asp-controller="Account" asp-action="ForgotPassword">Forgot Password</a>
+                </nav>
+
+                <div class="sidebar-footer"></div>
+            </aside>
+
+            <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
+
+            <div class="app-main">
+                <header class="app-topbar d-lg-none">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="sidebarOpen" aria-label="Open menu">Menu</button>
+                    <span class="topbar-title">School Management</span>
+                </header>
+
+                <div class="app-content">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+                    <main role="main">
+                        @RenderBody()
+                    </main>
+                </div>
+
+                <footer class="app-footer">
+                    <span class="text-muted small">&copy; 2026 School Management System</span>
+                </footer>
+            </div>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

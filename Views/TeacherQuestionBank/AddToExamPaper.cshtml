@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Add to Exam Paper";
+    var questionId = (int)ViewBag.QuestionId;
+    var preview = ViewBag.QuestionPreview as string;
+}
+
+<h2 class="page-title">Add Question to Exam Paper</h2>
+<div class="card-panel" style="max-width:640px;">
+    <p class="text-muted">@preview</p>
+    <form asp-action="AddToExamPaper" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="questionId" value="@questionId" />
+        <div class="mb-3">
+            <label class="form-label">Exam Paper</label>
+            <select name="paperId" class="form-select" asp-items="ViewBag.Papers" required>
+                <option value="">Select paper</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Add to Paper</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>

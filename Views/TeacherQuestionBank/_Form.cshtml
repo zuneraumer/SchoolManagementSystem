@@ -1,0 +1,122 @@
+@model SchoolManagment.Models.ViewModels.TeacherQuestionBankFormViewModel
+@using SchoolManagment.Models
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label asp-for="AcademicYear" class="form-label"></label>
+        <select asp-for="AcademicYear" class="form-select" asp-items="Model.AcademicYears"></select>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="ClassId" class="form-label"></label>
+        <select asp-for="ClassId" class="form-select" asp-items="Model.Classes">
+            <option value="">Select class</option>
+        </select>
+        <span asp-validation-for="ClassId" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="SubjectId" class="form-label"></label>
+        <select asp-for="SubjectId" class="form-select" asp-items="Model.Subjects">
+            <option value="">Select subject</option>
+        </select>
+        <span asp-validation-for="SubjectId" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Section" class="form-label"></label>
+        <input asp-for="Section" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label asp-for="QuestionType" class="form-label"></label>
+        <select asp-for="QuestionType" class="form-select" asp-items="Model.QuestionTypeOptions" id="QuestionType"></select>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Language" class="form-label"></label>
+        <select asp-for="Language" class="form-select" asp-items="Model.Languages" id="Language"></select>
+    </div>
+    <div class="col-md-2 mb-3">
+        <label asp-for="TextDirection" class="form-label"></label>
+        <select asp-for="TextDirection" class="form-select" id="TextDirection">
+            <option value="ltr">LTR</option>
+            <option value="rtl">RTL</option>
+        </select>
+    </div>
+    <div class="col-md-2 mb-3">
+        <label asp-for="Marks" class="form-label"></label>
+        <input asp-for="Marks" class="form-control" />
+        <span asp-validation-for="Marks" class="text-danger"></span>
+    </div>
+    <div class="col-md-2 mb-3">
+        <label asp-for="Difficulty" class="form-label"></label>
+        <select asp-for="Difficulty" class="form-select" asp-items="Model.Difficulties"></select>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Chapter" class="form-label"></label>
+        <input asp-for="Chapter" class="form-control" />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Topic" class="form-label"></label>
+        <input asp-for="Topic" class="form-control" />
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="QuestionText" class="form-label"></label>
+    <textarea asp-for="QuestionText" class="form-control" rows="4" dir="@Model.TextDirection"></textarea>
+    <span asp-validation-for="QuestionText" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="LearningOutcome" class="form-label"></label>
+        <input asp-for="LearningOutcome" class="form-control" />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Instructions" class="form-label"></label>
+        <input asp-for="Instructions" class="form-control" />
+    </div>
+</div>
+
+<div id="mcqBlock" class="@(Model.IsMultipleChoice ? "" : "d-none")">
+    <div class="mb-3">
+        <label asp-for="OptionDisplayType" class="form-label"></label>
+        <select asp-for="OptionDisplayType" class="form-select" asp-items="Model.OptionDisplayTypes"></select>
+    </div>
+    @for (var i = 0; i < Model.Options.Count; i++)
+    {
+        <div class="row g-2 align-items-center mb-2">
+            <div class="col-auto">
+                <input type="radio" name="CorrectOptionIndex" value="@i" checked="@(Model.CorrectOptionIndex == i)" />
+            </div>
+            <div class="col-auto"><strong>@((char)('A' + i))</strong></div>
+            <div class="col">
+                <input type="hidden" name="Options[@i].OptionKey" value="@Model.Options[i].OptionKey" />
+                <input type="hidden" name="Options[@i].DisplayOrder" value="@(i + 1)" />
+                <input name="Options[@i].OptionText" class="form-control" value="@Model.Options[i].OptionText" placeholder="Option @((char)('A' + i))" />
+            </div>
+        </div>
+    }
+    <span asp-validation-for="CorrectOptionIndex" class="text-danger"></span>
+    <span asp-validation-for="Options" class="text-danger"></span>
+</div>
+
+<div id="nonMcqBlock" class="@(Model.IsMultipleChoice ? "d-none" : "")">
+    <div class="mb-3">
+        <label asp-for="CorrectAnswer" class="form-label"></label>
+        <textarea asp-for="CorrectAnswer" class="form-control" rows="2"></textarea>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ModelAnswer" class="form-label"></label>
+    <textarea asp-for="ModelAnswer" class="form-control" rows="2"></textarea>
+</div>
+<div class="mb-3">
+    <label asp-for="Explanation" class="form-label"></label>
+    <textarea asp-for="Explanation" class="form-control" rows="2"></textarea>
+</div>
+<div class="mb-3">
+    <label asp-for="TeacherNotes" class="form-label"></label>
+    <textarea asp-for="TeacherNotes" class="form-control" rows="2"></textarea>
+</div>

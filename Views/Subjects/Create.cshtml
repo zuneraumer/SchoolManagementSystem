@@ -1,0 +1,58 @@
+@model SchoolManagment.Models.ViewModels.SubjectFormViewModel
+@{
+    ViewData["Title"] = "Add Subject";
+}
+
+<h2 class="page-title">Add Subject</h2>
+<div class="card-panel" style="max-width:720px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Code" class="form-label"></label>
+            <input asp-for="Code" class="form-control" />
+            <span asp-validation-for="Code" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="MaxMarks" class="form-label"></label>
+                <input asp-for="MaxMarks" class="form-control" />
+                <span asp-validation-for="MaxMarks" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select" asp-items="Model.StatusOptions"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Assigned Classes</label>
+            <div class="border rounded p-3 bg-light">
+                @foreach (var item in Model.Classes)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SelectedClassIds" value="@item.Value"
+                               id="cls_@item.Value" @(item.Selected ? "checked" : null) />
+                        <label class="form-check-label" for="cls_@item.Value">@item.Text</label>
+                    </div>
+                }
+            </div>
+            <span asp-validation-for="SelectedClassIds" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

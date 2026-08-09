@@ -1,0 +1,46 @@
+@model SchoolManagment.Models.ViewModels.StudentAssessmentResultsViewModel
+@{
+    ViewData["Title"] = "Assessment Results";
+}
+
+<div class="page-title">
+    <h2 class="mb-1">Assessment Results</h2>
+    <p class="text-muted mb-0">Results for @Model.FullName</p>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Marks.Any())
+    {
+        <p class="text-muted mb-0">No assessment results recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>%</th>
+                        <th>Grade</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var mark in Model.Marks)
+                {
+                    <tr>
+                        <td>@mark.AssessmentName</td>
+                        <td>@mark.SubjectName</td>
+                        <td>@mark.ObtainedMarks / @mark.MaxMarks</td>
+                        <td>@mark.Percentage</td>
+                        <td>@mark.Grade</td>
+                        <td>@mark.ExamDate.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

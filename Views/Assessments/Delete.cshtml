@@ -1,0 +1,25 @@
+@model SchoolManagment.Models.Assessment
+@{
+    ViewData["Title"] = "Delete Assessment";
+    var hasMarks = ViewBag.HasMarks as bool? ?? false;
+}
+
+<h2 class="page-title">Delete Assessment</h2>
+<div class="card-panel" style="max-width:640px;">
+    <h5>@Model.Name</h5>
+    <p>@Model.Class?.Name — @Model.Subject?.Name (@Model.MaxMarks marks)</p>
+    @if (hasMarks)
+    {
+        <div class="alert alert-warning">This assessment has marks and cannot be deleted. Set status to Inactive instead.</div>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-primary" asp-action="Index">Back</a>
+    }
+    else
+    {
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </form>
+    }
+</div>

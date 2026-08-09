@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Teacher Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        var displayName = User.Identity?.Name ?? "Teacher";
+        string Active(string action) =>
+            string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : null!;
+        string ActiveAny(params string[] actions) =>
+            actions.Any(a => string.Equals(currentAction, a, StringComparison.OrdinalIgnoreCase)) ? "active" : null!;
+    }
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <a asp-controller="Teacher" asp-action="Dashboard">Teacher Portal</a>
+                <button type="button" class="sidebar-close d-lg-none" id="sidebarClose" aria-label="Close menu">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="sidebar-link @Active("Dashboard")" asp-controller="Teacher" asp-action="Dashboard">Dashboard</a>
+                <div class="sidebar-group-label">My Classes</div>
+                <a class="sidebar-link @Active("MyClasses")" asp-controller="Teacher" asp-action="MyClasses">Assigned Classes</a>
+                <a class="sidebar-link @Active("AssignedSubjects")" asp-controller="Teacher" asp-action="AssignedSubjects">Assigned Subjects</a>
+                <a class="sidebar-link @ActiveAny("Students", "StudentProfile")" asp-controller="Teacher" asp-action="Students">Student List</a>
+                <div class="sidebar-group-label">Attendance</div>
+                <a class="sidebar-link @(currentController == "TeacherAttendance" && currentAction == "Mark" ? "active" : null)" asp-controller="TeacherAttendance" asp-action="Mark">Mark Attendance</a>
+                <a class="sidebar-link @(currentController == "TeacherAttendance" && currentAction == "History" ? "active" : null)" asp-controller="TeacherAttendance" asp-action="History">Attendance History</a>
+                <a class="sidebar-link @(currentController == "TeacherAttendance" && (currentAction == "Report" || currentAction == "ReportPrint") ? "active" : null)" asp-controller="TeacherAttendance" asp-action="Report">Attendance Report</a>
+                <div class="sidebar-group-label">Academic</div>
+                <a class="sidebar-link @(currentController == "TeacherAcademic" && currentAction.StartsWith("LessonPlan") ? "active" : null)" asp-controller="TeacherAcademic" asp-action="LessonPlan">Lesson Plan</a>
+                <a class="sidebar-link @(currentController == "TeacherAcademic" && currentAction.StartsWith("Homework") ? "active" : null)" asp-controller="TeacherAcademic" asp-action="Homework">Homework</a>
+                <a class="sidebar-link @(currentController == "TeacherAcademic" && currentAction.StartsWith("Assignment") ? "active" : null)" asp-controller="TeacherAcademic" asp-action="Assignments">Assignments</a>
+                <a class="sidebar-link @(currentController == "TeacherAcademic" && currentAction.StartsWith("StudyMaterial") ? "active" : null)" asp-controller="TeacherAcademic" asp-action="StudyMaterial">Study Material</a>
+                <div class="sidebar-group-label">Examination</div>
+                <a class="sidebar-link @(currentController == "TeacherQuestionBank" ? "active" : null)" asp-controller="TeacherQuestionBank" asp-action="Index">Question Bank</a>
+                <a class="sidebar-link @(currentController == "TeacherExamPapers" ? "active" : null)" asp-controller="TeacherExamPapers" asp-action="Index">My Exam Papers</a>
+                <div class="sidebar-group-label">Marks &amp; Reports</div>
+                <a class="sidebar-link @(currentController == "TeacherMarks" ? "active" : null)" asp-controller="TeacherMarks" asp-action="Entry">Marks Entry</a>
+                <a class="sidebar-link @(currentController == "TeacherExamReports" ? "active" : null)" asp-controller="TeacherExamReports" asp-action="Index">Results &amp; Reports</a>
+                <div class="sidebar-group-label">Account</div>
+                <a class="sidebar-link @Active("Profile")" asp-controller="Teacher" asp-action="Profile">My Profile</a>
+                <a class="sidebar-link @Active("ChangePassword")" asp-controller="Teacher" asp-action="ChangePassword">Change Password</a>
+            </nav>
+        </aside>
+
+        <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
+
+        <div class="app-main">
+            <header class="app-topbar student-topbar">
+                <button type="button" class="btn btn-sm btn-outline-primary d-lg-none" id="sidebarOpen" aria-label="Open menu">Menu</button>
+                <span class="topbar-title">Teacher Portal</span>
+
+                <div class="student-topbar-actions ms-auto">
+                    <div class="student-profile-chip" title="@displayName">
+                        <span class="student-profile-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+                                <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
+                            </svg>
+                        </span>
+                        <span class="student-profile-name d-none d-sm-inline">@displayName</span>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Teacher" asp-action="ChangePassword">Password</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <div class="app-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+                @if (TempData["Info"] != null)
+                {
+                    <div class="alert alert-info">@TempData["Info"]</div>
+                }
+                <main role="main">
+                    @RenderBody()
+                </main>
+            </div>
+
+            <footer class="app-footer">
+                <span class="text-muted small">&copy; 2026 School Management System — Teacher Portal</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

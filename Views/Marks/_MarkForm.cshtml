@@ -1,0 +1,78 @@
+@model SchoolManagment.Models.ViewModels.MarkFormViewModel
+
+<div class="mb-3">
+    <label asp-for="ClassId" class="form-label"></label>
+    <select asp-for="ClassId" class="form-select" asp-items="Model.Classes" id="ClassId">
+        <option value="">-- Select Class --</option>
+    </select>
+    <span asp-validation-for="ClassId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SubjectId" class="form-label"></label>
+    <select asp-for="SubjectId" class="form-select" asp-items="Model.Subjects" id="SubjectId">
+        <option value="">-- Select Subject --</option>
+    </select>
+    <span asp-validation-for="SubjectId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StudentId" class="form-label"></label>
+    <select asp-for="StudentId" class="form-select" asp-items="Model.Students" id="StudentId">
+        <option value="">-- Select Student --</option>
+    </select>
+    <span asp-validation-for="StudentId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="AssessmentId" class="form-label"></label>
+    <select asp-for="AssessmentId" class="form-select" asp-items="Model.Assessments" id="AssessmentId">
+        <option value="">-- Select Assessment --</option>
+    </select>
+    <span asp-validation-for="AssessmentId" class="text-danger"></span>
+    <div class="form-text" id="maxMarksHint">
+        @if (Model.MaxMarks.HasValue)
+        {
+            <text>Maximum marks: @Model.MaxMarks</text>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="form-check">
+            <input asp-for="IsAbsent" class="form-check-input" />
+            <label asp-for="IsAbsent" class="form-check-label"></label>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="form-check">
+            <input asp-for="IsExempted" class="form-check-input" />
+            <label asp-for="IsExempted" class="form-check-label"></label>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="form-check">
+            <input asp-for="IsNotApplicable" class="form-check-input" />
+            <label asp-for="IsNotApplicable" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="ObtainedMarks" class="form-label"></label>
+    <input asp-for="ObtainedMarks" class="form-control" />
+    <span asp-validation-for="ObtainedMarks" class="text-danger"></span>
+</div>
+@if (Model.Percentage.HasValue)
+{
+    <div class="mb-3">
+        <label class="form-label">Percentage / Grade</label>
+        <input class="form-control" value="@Model.Percentage% (@Model.Grade)" readonly />
+    </div>
+}
+<div class="mb-3">
+    <label asp-for="Remarks" class="form-label"></label>
+    <textarea asp-for="Remarks" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Remarks" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TeacherComments" class="form-label"></label>
+    <textarea asp-for="TeacherComments" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="TeacherComments" class="text-danger"></span>
+</div>

@@ -1,0 +1,23 @@
+@model SchoolManagment.Models.QuestionBankItem
+@{
+    ViewData["Title"] = "Edit Question";
+}
+
+<h2 class="page-title">Edit Question</h2>
+<div class="card-panel" style="max-width:900px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" />
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('Language')?.addEventListener('change', function () {
+            const dir = (this.value === 'Urdu' || this.value === 'Arabic') ? 'rtl' : 'ltr';
+            document.getElementById('TextDirection').value = dir;
+        });
+    </script>
+}

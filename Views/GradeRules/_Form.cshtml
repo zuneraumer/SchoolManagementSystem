@@ -1,0 +1,51 @@
+@model SchoolManagment.Models.GradeRule
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="GradeName" class="form-label"></label>
+        <input asp-for="GradeName" class="form-control" />
+        <span asp-validation-for="GradeName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="MinPercentage" class="form-label"></label>
+        <input asp-for="MinPercentage" class="form-control" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="MaxPercentage" class="form-label"></label>
+        <input asp-for="MaxPercentage" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="GradePoint" class="form-label"></label>
+        <input asp-for="GradePoint" class="form-control" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="ResultStatus" class="form-label"></label>
+        <select asp-for="ResultStatus" class="form-select">
+            <option>Pass</option>
+            <option>Fail</option>
+        </select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DisplayOrder" class="form-label"></label>
+        <input asp-for="DisplayOrder" class="form-control" />
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Remarks" class="form-label"></label>
+    <input asp-for="Remarks" class="form-control" />
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="BadgeColor" class="form-label"></label>
+        <input asp-for="BadgeColor" class="form-control" placeholder="#198754" />
+    </div>
+    <div class="col-md-6 mb-3 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

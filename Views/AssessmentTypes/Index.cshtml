@@ -1,0 +1,50 @@
+@model IEnumerable<SchoolManagment.Models.AssessmentType>
+@{
+    ViewData["Title"] = "Assessment Types";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Assessment Types</h2>
+    <a class="btn btn-primary" asp-action="Create">Add Type</a>
+</div>
+
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Max</th>
+                    <th>Pass</th>
+                    <th>Weight %</th>
+                    <th>Final</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Category</td>
+                    <td>@item.DefaultMaxMarks</td>
+                    <td>@item.DefaultPassingMarks</td>
+                    <td>@item.DefaultWeightage</td>
+                    <td>@(item.IncludedInFinalResult ? "Yes" : "No")</td>
+                    <td>@item.Status</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this assessment type?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

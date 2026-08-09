@@ -1,0 +1,28 @@
+@model SchoolManagment.Models.ClassAssignment
+@{ ViewData["Title"] = "Assignment Details"; }
+<div class="d-flex justify-content-between page-title">
+    <h2 class="mb-0">@Model.Title</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="AssignmentSetStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="status" value="Published" /><button class="btn btn-sm btn-success">Publish</button></form>
+        <form asp-action="AssignmentSetStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="status" value="Submission Closed" /><button class="btn btn-sm btn-warning">Close Submission</button></form>
+        <a class="btn btn-sm btn-outline-success" asp-action="AssignmentSubmissions" asp-route-id="@Model.Id">Student Submissions</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="AssignmentEdit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Assignments">Back</a>
+    </div>
+</div>
+<div class="card-panel">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Class / Subject</dt><dd class="col-sm-9">@Model.Class?.Name · @Model.Subject?.Name</dd>
+        <dt class="col-sm-3">Dates</dt><dd class="col-sm-9">@Model.AssignedDate.ToString("dd-MMM-yyyy") → @Model.DueDate.ToString("dd-MMM-yyyy")</dd>
+        <dt class="col-sm-3">Marks</dt><dd class="col-sm-9">Max @Model.MaximumMarks · Pass @Model.PassingMarks</dd>
+        <dt class="col-sm-3">Late submission</dt><dd class="col-sm-9">@(Model.AllowLateSubmission ? "Allowed" : "Not allowed")</dd>
+        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@Model.Status</dd>
+        <dt class="col-sm-3">Description</dt><dd class="col-sm-9">@(Model.Description ?? "—")</dd>
+        <dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">@(Model.Instructions ?? "—")</dd>
+        <dt class="col-sm-3">Attachment</dt>
+        <dd class="col-sm-9">
+            @if (!string.IsNullOrEmpty(Model.AttachmentPath)) { <a href="@Model.AttachmentPath" target="_blank">@(Model.AttachmentOriginalName ?? "File")</a> }
+            else { <span>—</span> }
+        </dd>
+    </dl>
+</div>

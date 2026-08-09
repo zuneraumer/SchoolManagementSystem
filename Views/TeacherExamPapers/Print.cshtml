@@ -1,0 +1,25 @@
+@model SchoolManagment.Models.ExamPaper
+@{
+    Layout = null;
+    var answerKey = ViewBag.AnswerKey as bool? == true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@(answerKey ? "Answer Key" : Model.PaperTitle)</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body { padding: 24px; }
+        @@media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body dir="@Model.TextDirection">
+    <div class="no-print mb-3">
+        <button onclick="window.print()" class="btn btn-primary">Print</button>
+        <button onclick="window.close()" class="btn btn-outline-secondary">Close</button>
+    </div>
+    <partial name="~/Views/ExamPapers/_PaperRender.cshtml" model="Model" />
+</body>
+</html>

@@ -1,0 +1,78 @@
+@model SchoolManagment.Models.ViewModels.AttendanceHistoryFilterViewModel
+@{
+    ViewData["Title"] = "Attendance History";
+    var totalPages = Model.PageSize <= 0 ? 1 : (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+}
+
+<div class="page-title"><h2 class="mb-0">Attendance History</h2></div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label">From</label><input type="date" name="DateFrom" class="form-control" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-md-2"><label class="form-label">To</label><input type="date" name="DateTo" class="form-control" value="@Model.DateTo?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-md-2"><label class="form-label">Year</label><select name="AcademicYear" class="form-select" asp-items="Model.AcademicYears"><option value="">All</option></select></div>
+        <div class="col-md-2"><label class="form-label">Class</label><select name="ClassId" class="form-select" asp-items="Model.Classes"><option value="">All</option></select></div>
+        <div class="col-md-2"><label class="form-label">Subject</label><select name="SubjectId" class="form-select" asp-items="Model.Subjects"><option value="">All</option></select></div>
+        <div class="col-md-2"><label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                <option value="">All</option>
+                <option value="Submitted" selected="@(Model.Status=="Submitted")">Submitted</option>
+                <option value="Draft" selected="@(Model.Status=="Draft")">Draft</option>
+            </select>
+        </div>
+        <div class="col-md-3"><label class="form-label">Search</label><input name="Search" class="form-control" value="@Model.Search" /></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary" type="submit">Filter</button></div>
+    </form>
+</div>
+
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th><th>Class</th><th>Section</th><th>Subject</th>
+                    <th>Total</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th><th>Half Day</th>
+                    <th>Status</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r.AttendanceDate.ToString("dd-MMM-yyyy")</td>
+                    <td>@r.ClassName</td>
+                    <td>@(r.Section ?? "—")</td>
+                    <td>@r.SubjectName</td>
+                    <td>@r.TotalStudents</td>
+                    <td>@r.Present</td><td>@r.Absent</td><td>@r.Late</td><td>@r.Leave</td><td>@r.HalfDay</td>
+                    <td><span class="badge text-bg-@(r.Status=="Submitted"?"success":"secondary")">@r.Status</span></td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.SessionId">View</a>
+                        @if (!r.IsLocked)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.SessionId">Edit</a>
+                        }
+                        <a class="btn btn-sm btn-outline-dark" asp-action="Print" asp-route-id="@r.SessionId" target="_blank">Print</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (totalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="small text-muted">Page @Model.Page of @totalPages (@Model.TotalCount records)</span>
+            <div class="btn-group">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="?Page=@(Model.Page-1)&DateFrom=@Model.DateFrom?.ToString("yyyy-MM-dd")&DateTo=@Model.DateTo?.ToString("yyyy-MM-dd")&AcademicYear=@Model.AcademicYear&ClassId=@Model.ClassId&SubjectId=@Model.SubjectId&Status=@Model.Status&Search=@Model.Search">Prev</a>
+                }
+                @if (Model.Page < totalPages)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="?Page=@(Model.Page+1)&DateFrom=@Model.DateFrom?.ToString("yyyy-MM-dd")&DateTo=@Model.DateTo?.ToString("yyyy-MM-dd")&AcademicYear=@Model.AcademicYear&ClassId=@Model.ClassId&SubjectId=@Model.SubjectId&Status=@Model.Status&Search=@Model.Search">Next</a>
+                }
+            </div>
+        </div>
+    }
+</div>

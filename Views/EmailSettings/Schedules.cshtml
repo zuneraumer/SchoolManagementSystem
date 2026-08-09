@@ -1,0 +1,48 @@
+@model IEnumerable<SchoolManagment.Models.EmailScheduleSetting>
+@{
+    ViewData["Title"] = "Email Schedules";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Email Schedules</h2>
+    <a class="btn btn-primary" asp-action="CreateSchedule">New Schedule</a>
+</div>
+
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Template</th>
+                    <th>Frequency</th>
+                    <th>Time / Zone</th>
+                    <th>Next Run (UTC)</th>
+                    <th>Last Run (UTC)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ScheduleName @(item.IsEnabled ? "" : "(disabled)")</td>
+                    <td><code>@item.TemplateKey</code></td>
+                    <td>@item.Frequency</td>
+                    <td>@item.ScheduledTime.ToString(@"hh\:mm") / @item.TimeZone</td>
+                    <td>@(item.NextRunAt?.ToString("g") ?? "—")</td>
+                    <td>@(item.LastRunAt?.ToString("g") ?? "—")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="EditSchedule" asp-route-id="@item.Id">Edit</a>
+                        <form asp-action="SendScheduleTest" asp-route-id="@item.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Test</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<a class="btn btn-outline-secondary" asp-action="Index">Back</a>

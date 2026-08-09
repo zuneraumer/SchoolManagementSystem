@@ -1,0 +1,165 @@
+@model SchoolManagment.Models.ViewModels.TeacherMarksEntryFilterViewModel
+@{
+    ViewData["Title"] = "Marks Entry";
+}
+
+<div class="page-title d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-0">Marks Entry</h2>
+        <p class="text-muted mb-0">Enter and submit marks for your assigned assessments</p>
+    </div>
+</div>
+
+@if (Model.IsLocked)
+{
+    <div class="alert alert-warning">This assessment is @Model.WorkflowStatus and cannot be edited.</div>
+}
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end" id="filterForm">
+        <div class="col-md-2">
+            <label class="form-label">Academic Year</label>
+            <select name="AcademicYear" class="form-select" asp-items="Model.AcademicYears" onchange="this.form.submit()"></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Term</label>
+            <input name="Term" class="form-control" value="@Model.Term" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Assessment Type</label>
+            <select name="AssessmentTypeId" class="form-select" asp-items="Model.AssessmentTypes" onchange="this.form.submit()">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Class</label>
+            <select name="ClassId" class="form-select" asp-items="Model.Classes" onchange="this.form.submit()">
+                <option value="">Select</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Subject</label>
+            <select name="SubjectId" class="form-select" asp-items="Model.Subjects" onchange="this.form.submit()">
+                <option value="">Select</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Assessment</label>
+            <select name="AssessmentId" class="form-select" asp-items="Model.Assessments">
+                <option value="">Select</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Load</button>
+        </div>
+    </form>
+</div>
+
+@if (Model.Loaded)
+{
+    <div class="card-panel mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+            <div>
+                <strong>@Model.AssessmentName</strong>
+                <span class="text-muted">— Max @Model.MaxMarks | Pass @Model.PassingMarks | Status: @Model.WorkflowStatus</span>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-dark"
+                   asp-action="ExportTemplate"
+                   asp-route-assessmentId="@Model.AssessmentId"
+                   asp-route-classId="@Model.ClassId"
+                   asp-route-subjectId="@Model.SubjectId">Export CSV</a>
+                <form asp-action="Import" method="post" enctype="multipart/form-data" class="d-flex gap-1">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="assessmentId" value="@Model.AssessmentId" />
+                    <input type="hidden" name="classId" value="@Model.ClassId" />
+                    <input type="hidden" name="subjectId" value="@Model.SubjectId" />
+                    <input type="file" name="file" accept=".csv" class="form-control form-control-sm" style="max-width:220px;" @(Model.IsLocked ? "disabled" : null) />
+                    <button type="submit" class="btn btn-sm btn-outline-primary" @(Model.IsLocked ? "disabled" : null)>Import</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Save" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="AssessmentId" value="@Model.AssessmentId" />
+        <input type="hidden" name="ClassId" value="@Model.ClassId" />
+        <input type="hidden" name="SubjectId" value="@Model.SubjectId" />
+        <input type="hidden" name="Action" id="marksAction" value="Draft" />
+
+        <div class="card-panel mb-3">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary" @(Model.IsLocked ? "disabled" : null)
+                        onclick="document.getElementById('marksAction').value='Draft'">Save Draft</button>
+                <button type="submit" class="btn btn-sm btn-success" @(Model.IsLocked ? "disabled" : null)
+                        onclick="document.getElementById('marksAction').value='Submit'">Submit Marks</button>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sr.</th>
+                            <th>Roll No</th>
+                            <th>Student</th>
+                            <th>Max</th>
+                            <th>Obtained</th>
+                            <th>Absent</th>
+                            <th>Exempted</th>
+                            <th>Grade</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Rows.Count; i++)
+                    {
+                        var r = Model.Rows[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>
+                                <input type="hidden" name="Rows[@i].MarkId" value="@r.MarkId" />
+                                <input type="hidden" name="Rows[@i].StudentId" value="@r.StudentId" />
+                                <input type="hidden" name="Rows[@i].RollNumber" value="@r.RollNumber" />
+                                <input type="hidden" name="Rows[@i].StudentName" value="@r.StudentName" />
+                                <input type="hidden" name="Rows[@i].MaxMarks" value="@r.MaxMarks" />
+                                @r.RollNumber
+                            </td>
+                            <td>@r.StudentName</td>
+                            <td>@r.MaxMarks</td>
+                            <td style="max-width:100px;">
+                                <input name="Rows[@i].ObtainedMarks" class="form-control form-control-sm"
+                                       value="@r.ObtainedMarks" type="number" step="0.01" min="0"
+                                       @(Model.IsLocked ? "disabled" : null) />
+                            </td>
+                            <td class="text-center">
+                                <input type="hidden" name="Rows[@i].IsAbsent" value="false" />
+                                <input type="checkbox" name="Rows[@i].IsAbsent" value="true"
+                                       @(r.IsAbsent ? "checked" : null)
+                                       @(Model.IsLocked ? "disabled" : null) />
+                            </td>
+                            <td class="text-center">
+                                <input type="hidden" name="Rows[@i].IsExempted" value="false" />
+                                <input type="checkbox" name="Rows[@i].IsExempted" value="true"
+                                       @(r.IsExempted ? "checked" : null)
+                                       @(Model.IsLocked ? "disabled" : null) />
+                            </td>
+                            <td>@(r.Grade ?? "-")</td>
+                            <td>
+                                <input name="Rows[@i].Remarks" class="form-control form-control-sm" value="@r.Remarks"
+                                       @(Model.IsLocked ? "disabled" : null) />
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+}
+else if (Model.ClassId.HasValue && Model.SubjectId.HasValue)
+{
+    <div class="card-panel"><p class="text-muted mb-0">Select an assessment and click Load.</p></div>
+}

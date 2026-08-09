@@ -1,0 +1,65 @@
+@model IEnumerable<SchoolManagment.Services.Exam.StudentResultSummary>
+@{
+    ViewData["Title"] = "Class-wise Report";
+}
+
+<h2 class="page-title">Class-wise Examination Report</h2>
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Class</label>
+            <select name="classId" class="form-select" asp-items="ViewBag.Classes">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Generate</button>
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-outline-dark" onclick="window.print()">Print</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">Select a class to generate the report.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Roll</th>
+                        <th>Student</th>
+                        <th>Max</th>
+                        <th>Obtained</th>
+                        <th>%</th>
+                        <th>Grade</th>
+                        <th>Result</th>
+                        <th>Failed Subjects</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@(s.Position == 0 ? "-" : s.Position)</td>
+                        <td>@s.RollNumber</td>
+                        <td>@s.StudentName</td>
+                        <td>@s.TotalMaxMarks</td>
+                        <td>@s.TotalObtainedMarks</td>
+                        <td>@s.OverallPercentage</td>
+                        <td>@s.OverallGrade</td>
+                        <td>@s.PassFail</td>
+                        <td>@s.FailedSubjects</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

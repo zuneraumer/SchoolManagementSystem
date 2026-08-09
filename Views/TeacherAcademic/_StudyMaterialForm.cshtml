@@ -1,0 +1,19 @@
+@model SchoolManagment.Models.ViewModels.StudyMaterialFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger"></span></div>
+    <div class="col-md-3"><label asp-for="AcademicYear" class="form-label"></label><select asp-for="AcademicYear" class="form-select" asp-items="Model.AcademicYears"></select></div>
+    <div class="col-md-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select" asp-items="Model.StatusOptions"></select></div>
+    <div class="col-md-4"><label asp-for="ClassId" class="form-label">Class</label><select asp-for="ClassId" class="form-select" asp-items="Model.Classes"><option value="">Select</option></select></div>
+    <div class="col-md-4"><label asp-for="SubjectId" class="form-label">Subject</label><select asp-for="SubjectId" class="form-select" asp-items="Model.Subjects"><option value="">Select</option></select></div>
+    <div class="col-md-4"><label asp-for="MaterialType" class="form-label"></label><select asp-for="MaterialType" class="form-select" asp-items="Model.MaterialTypes"></select></div>
+    <div class="col-md-4"><label asp-for="Chapter" class="form-label"></label><input asp-for="Chapter" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="Topic" class="form-label"></label><input asp-for="Topic" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="PublishDate" class="form-label"></label><input asp-for="PublishDate" type="date" class="form-control" /></div>
+    <div class="col-md-6"><label asp-for="UploadFile" class="form-label">Upload File</label><input asp-for="UploadFile" type="file" class="form-control" />
+        @if (!string.IsNullOrEmpty(Model.ExistingFilePath)) { <div class="form-text"><a href="@Model.ExistingFilePath" target="_blank">@Model.ExistingFileName</a></div> }
+        <span asp-validation-for="UploadFile" class="text-danger"></span>
+    </div>
+    <div class="col-md-6"><label asp-for="ExternalLink" class="form-label"></label><input asp-for="ExternalLink" class="form-control" placeholder="https://..." /></div>
+    <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
+</div>

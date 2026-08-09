@@ -1,0 +1,17 @@
+@model SchoolManagment.Models.ExamPaper
+@{
+    ViewData["Title"] = "Preview Paper";
+    var answerKey = ViewBag.AnswerKey as bool? == true;
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">@(answerKey ? "Answer Key" : "Paper Preview")</h2>
+    <div>
+        <a class="btn btn-outline-dark" asp-action="Print" asp-route-id="@Model.Id" asp-route-answerKey="@answerKey" target="_blank">Print</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Back</a>
+    </div>
+</div>
+
+<div class="card-panel">
+    <partial name="_PaperRender" model="Model" />
+</div>

@@ -1,0 +1,63 @@
+<script>
+    (function () {
+        const classSelect = document.getElementById('ClassId');
+        const container = document.getElementById('subjectsContainer');
+        const selected = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SelectedSubjectIds));
+
+        async function loadSubjects(classId) {
+            container.innerHTML = '<span class="text-muted small">Loading...</span>';
+            if (!classId) {
+                container.innerHTML = '<span class="text-muted small">Select a class to load subjects.</span>';
+                return;
+            }
+
+            const response = await fetch(`/Students/GetSubjectsByClass?classId=${classId}`);
+            const subjects = await response.json();
+            if (!subjects.length) {
+                container.innerHTML = '<span class="text-muted small">No subjects for this class.</span>';
+                return;
+            }
+
+            container.innerHTML = subjects.map(s => `
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="SelectedSubjectIds" value="${s.id}"
+                           id="sub_${s.id}" ${selected.includes(s.id) ? 'checked' : ''} />
+                    <label class="form-check-label" for="sub_${s.id}">${s.name}</label>
+                </div>`).join('');
+        }
+
+        classSelect?.addEventListener('change', function () {
+            loadSubjects(this.value);
+        });
+
+        const enableLogin = document.getElementById('EnableLogin');
+        const credentialsPanel = document.getElementById('credentialsPanel');
+        const resetPassword = document.getElementById('ResetPassword');
+        const passwordFields = document.getElementById('passwordFields');
+        const hasExistingLogin = @(Model.HasExistingLogin ? "true" : "false");
+
+        function syncCredentialVisibility() {
+            if (!credentialsPanel) return;
+            credentialsPanel.classList.toggle('d-none', !enableLogin?.checked);
+            if (passwordFields) {
+                const showPassword = !hasExistingLogin || !!resetPassword?.checked;
+                passwordFields.classList.toggle('d-none', !showPassword);
+            }
+        }
+
+        enableLogin?.addEventListener('change', syncCredentialVisibility);
+        resetPassword?.addEventListener('change', syncCredentialVisibility);
+        syncCredentialVisibility();
+
+        document.getElementById('generateUsernameBtn')?.addEventListener('click', async function () {
+            const roll = document.getElementById('RollNumber')?.value || '';
+            const first = document.getElementById('FirstName')?.value || '';
+            const response = await fetch(`/Students/SuggestUsername?rollNumber=${encodeURIComponent(roll)}&firstName=${encodeURIComponent(first)}`);
+            const data = await response.json();
+            const input = document.getElementById('UserName');
+            if (input && data.userName) {
+                input.value = data.userName;
+            }
+        });
+    })();
+</script>

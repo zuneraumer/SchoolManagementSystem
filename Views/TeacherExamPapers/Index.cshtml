@@ -1,0 +1,98 @@
+@model SchoolManagment.Models.ViewModels.TeacherExamPaperFilterViewModel
+@using SchoolManagment.Models
+@{
+    ViewData["Title"] = "My Exam Papers";
+    var items = ViewBag.Items as IEnumerable<ExamPaper> ?? Enumerable.Empty<ExamPaper>();
+    var actor = ViewBag.Actor as string ?? "";
+}
+
+<div class="page-title d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-0">My Exam Papers</h2>
+        <p class="text-muted mb-0">Create and manage examination papers for your subjects</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Create Paper</a>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">Academic Year</label>
+            <select name="AcademicYear" class="form-select" asp-items="Model.AcademicYears"><option value="">All</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Class</label>
+            <select name="ClassId" class="form-select" asp-items="Model.Classes"><option value="">All</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Subject</label>
+            <select name="SubjectId" class="form-select" asp-items="Model.Subjects"><option value="">All</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="Status" class="form-select" asp-items="Model.Statuses"><option value="">All</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Language</label>
+            <select name="Language" class="form-select" asp-items="Model.Languages"><option value="">All</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Search</label>
+            <input name="Search" class="form-control" value="@Model.Search" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!items.Any())
+    {
+        <p class="text-muted mb-0">No examination papers yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Code</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Language</th>
+                        <th>Marks</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in items)
+                {
+                    var owned = string.Equals(item.CreatedBy, actor, StringComparison.OrdinalIgnoreCase);
+                    <tr>
+                        <td>@item.PaperTitle</td>
+                        <td>@item.PaperCode</td>
+                        <td>@item.Class?.Name</td>
+                        <td>@item.Subject?.Name</td>
+                        <td>@item.Language</td>
+                        <td>@item.TotalMarks</td>
+                        <td><span class="badge text-bg-secondary">@item.Status</span></td>
+                        <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="text-end text-nowrap">
+                            @if (owned)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                            }
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Preview" asp-route-id="@item.Id">Preview</a>
+                            <a class="btn btn-sm btn-outline-dark" asp-action="Print" asp-route-id="@item.Id" target="_blank">Print</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,88 @@
+@model SchoolManagment.Models.ViewModels.AttendanceReportFilterViewModel
+@{
+    ViewData["Title"] = "Attendance Report";
+}
+
+<div class="page-title"><h2 class="mb-0">Attendance Report</h2></div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="run" value="1" />
+        <div class="col-md-2">
+            <label class="form-label">Report Type</label>
+            <select name="ReportType" class="form-select">
+                @foreach (var t in new[] { "Daily", "Monthly", "Student", "Class", "Subject" })
+                {
+                    <option value="@t" selected="@(Model.ReportType==t)">@t</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><label class="form-label">Year</label><select name="AcademicYear" class="form-select" asp-items="Model.AcademicYears"><option value="">All</option></select></div>
+        <div class="col-md-2"><label class="form-label">From</label><input type="date" name="DateFrom" class="form-control" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-md-2"><label class="form-label">To</label><input type="date" name="DateTo" class="form-control" value="@Model.DateTo?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-md-2"><label class="form-label">Class</label><select name="ClassId" class="form-select" asp-items="Model.Classes"><option value="">All</option></select></div>
+        <div class="col-md-2"><label class="form-label">Subject</label><select name="SubjectId" class="form-select" asp-items="Model.Subjects"><option value="">All</option></select></div>
+        <div class="col-md-3"><label class="form-label">Student</label><select name="StudentId" class="form-select" asp-items="Model.Students"><option value="">All</option></select></div>
+        <div class="col-md-2"><label class="form-label">Status</label>
+            <select name="AttendanceStatus" class="form-select">
+                <option value="">All</option>
+                @foreach (var s in SchoolManagment.Models.AttendanceStatuses.All)
+                {
+                    <option value="@s" selected="@(Model.AttendanceStatus==s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">View Report</button>
+            <a class="btn btn-outline-dark" target="_blank"
+               href="@Url.Action("ReportPrint", new { Model.ReportType, Model.AcademicYear, Model.DateFrom, Model.DateTo, Model.ClassId, Model.Section, Model.SubjectId, Model.StudentId, Model.AttendanceStatus })">Print / PDF</a>
+            <a class="btn btn-outline-success"
+               href="@Url.Action("Report", new { run = 1, export = "csv", Model.ReportType, Model.AcademicYear, Model.DateFrom, Model.DateTo, Model.ClassId, Model.Section, Model.SubjectId, Model.StudentId, Model.AttendanceStatus })">Export Excel (CSV)</a>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Rows.Any())
+    {
+        <p class="text-muted mb-0">No report data. Adjust filters and click View Report.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Group</th>
+                        <th>Student</th>
+                        <th>Roll No</th>
+                        <th>Working Days</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Late</th>
+                        <th>Leave</th>
+                        <th>Half Day</th>
+                        <th>Attendance %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td>@r.GroupLabel</td>
+                        <td>@(r.StudentName ?? "—")</td>
+                        <td>@(r.RollNumber ?? "—")</td>
+                        <td>@r.WorkingDays</td>
+                        <td>@r.Present</td>
+                        <td>@r.Absent</td>
+                        <td>@r.Late</td>
+                        <td>@r.Leave</td>
+                        <td>@r.HalfDay</td>
+                        <td>@r.AttendancePercentage.ToString("0.##")%</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

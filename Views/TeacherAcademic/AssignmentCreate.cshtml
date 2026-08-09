@@ -1,0 +1,10 @@
+@model SchoolManagment.Models.ViewModels.AssignmentFormViewModel
+@{ ViewData["Title"] = "Create Assignment"; }
+<h2 class="page-title">Create Assignment</h2>
+<div class="card-panel">
+    <form asp-action="AssignmentCreate" method="post" enctype="multipart/form-data">
+        <partial name="_AssignmentForm" />
+        <div class="mt-3"><button class="btn btn-primary" type="submit">Save</button> <a class="btn btn-outline-secondary" asp-action="Assignments">Cancel</a></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

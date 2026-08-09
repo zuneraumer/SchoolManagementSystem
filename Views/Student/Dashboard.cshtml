@@ -1,0 +1,117 @@
+@model SchoolManagment.Models.ViewModels.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="page-title">
+    <h2 class="mb-1">Student Dashboard</h2>
+    <p class="text-muted mb-0">Welcome, @Model.FullName</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-box h-100">
+            <div class="text-muted small">Registration Number</div>
+            <div class="fw-semibold">@Model.RollNumber</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-box h-100">
+            <div class="text-muted small">Class</div>
+            <div class="fw-semibold">@Model.ClassName</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-box h-100">
+            <div class="text-muted small">Status</div>
+            <div class="fw-semibold">@Model.AccountStatus</div>
+            <div class="small text-muted">Username: @Model.UserName</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card-panel h-100">
+            <h5>Profile</h5>
+            <dl class="row mb-0 small">
+                <dt class="col-sm-4">Email</dt>
+                <dd class="col-sm-8">@(Model.Email ?? "—")</dd>
+                <dt class="col-sm-4">Phone</dt>
+                <dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+                <dt class="col-sm-4">Last login</dt>
+                <dd class="col-sm-8">@(Model.LastLoginAt?.ToLocalTime().ToString("g") ?? "—")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-panel h-100">
+            <h5>Assigned Subjects</h5>
+            @if (Model.Subjects.Any())
+            {
+                <ul class="mb-0">
+                    @foreach (var subject in Model.Subjects)
+                    {
+                        <li>@subject</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No subjects assigned.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card-panel mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Overall Result</h5>
+        @if (Model.OverallPercentage.HasValue)
+        {
+            <span class="badge text-bg-primary fs-6">@Model.OverallPercentage% · @Model.OverallGrade</span>
+        }
+        else
+        {
+            <span class="text-muted small">No marks yet</span>
+        }
+    </div>
+</div>
+
+<div class="card-panel">
+    <h5 class="mb-3">Assessment Results</h5>
+    @if (!Model.RecentMarks.Any())
+    {
+        <p class="text-muted mb-0">No marks recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>%</th>
+                        <th>Grade</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var mark in Model.RecentMarks)
+                {
+                    <tr>
+                        <td>@mark.AssessmentName</td>
+                        <td>@mark.SubjectName</td>
+                        <td>@mark.ObtainedMarks / @mark.MaxMarks</td>
+                        <td>@mark.Percentage</td>
+                        <td>@mark.Grade</td>
+                        <td>@mark.ExamDate.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

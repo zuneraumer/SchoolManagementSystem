@@ -1,0 +1,185 @@
+@model SchoolManagment.Models.ExamPaper
+@using SchoolManagment.Models
+@using SchoolManagment.Models.ViewModels
+@using SchoolManagment.Services.Exam
+@{
+    var answerKey = ViewBag.AnswerKey as bool? == true;
+    var lang = Model.Language;
+    var paperDir = string.IsNullOrWhiteSpace(Model.TextDirection)
+        ? PaperLanguages.DefaultDirection(lang)
+        : Model.TextDirection;
+    var isRtl = string.Equals(paperDir, "rtl", StringComparison.OrdinalIgnoreCase)
+        || PaperLanguages.IsRtlLanguage(lang);
+    var alignClass = isRtl ? "paper-rtl text-end" : "paper-ltr text-start";
+}
+
+<div class="exam-paper-surface @alignClass" dir="@paperDir" lang="@(lang == PaperLanguages.Arabic ? "ar" : lang == PaperLanguages.Urdu ? "ur" : "en")">
+    <div class="text-center mb-4">
+        <h3 class="mb-1">@Model.SchoolName</h3>
+        <h4 class="mb-1">@Model.PaperTitle</h4>
+        <div>@Model.ExaminationName · @Model.Class?.Name · @Model.Subject?.Name</div>
+        <div class="small text-muted">
+            @(Model.AcademicYear) @(string.IsNullOrEmpty(Model.Term) ? "" : "· " + Model.Term)
+            · @PaperUiText.Code(lang): @(string.IsNullOrEmpty(Model.PaperCode) ? "-" : Model.PaperCode)
+            · @PaperUiText.Date(lang): @(Model.ExaminationDate?.ToString("yyyy-MM-dd") ?? "-")
+            · @PaperUiText.Duration(lang): @(Model.Duration ?? "-")
+            · @PaperUiText.Total(lang): @Model.TotalMarks
+        </div>
+    </div>
+
+    <div class="row mb-3 border-bottom pb-2 student-info-row">
+        <div class="col-md-4">@PaperUiText.Name(lang): @PaperUiText.BlankLine</div>
+        <div class="col-md-4">@PaperUiText.RollNo(lang): @PaperUiText.BlankLine</div>
+        <div class="col-md-4">@PaperUiText.ClassSection(lang): @PaperUiText.BlankLine</div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.GeneralInstructions))
+    {
+        <div class="mb-3 paper-instructions @alignClass" dir="@paperDir">
+            <strong>@PaperUiText.Instructions(lang)</strong>
+            <div class="paper-instructions-body mt-1">@Model.GeneralInstructions</div>
+        </div>
+    }
+
+    @foreach (var paperSection in Model.Sections.OrderBy(s => s.DisplayOrder))
+    {
+        var sectionDir = string.IsNullOrWhiteSpace(paperSection.TextDirection)
+            ? paperDir
+            : paperSection.TextDirection;
+        var sectionQuestions = paperSection.Questions.OrderBy(x => x.DisplayOrder).ToList();
+        var questionCount = sectionQuestions.Count;
+        var totalMarks = sectionQuestions.Sum(q => q.Marks);
+        if (totalMarks <= 0)
+        {
+            totalMarks = paperSection.TotalMarks;
+        }
+        var marksPerQuestion = questionCount > 0
+            ? (sectionQuestions.Select(q => q.Marks).Distinct().Count() == 1
+                ? sectionQuestions[0].Marks
+                : Math.Round(totalMarks / questionCount, 2))
+            : 0;
+        <div class="mb-4" dir="@sectionDir">
+            <h5>@paperSection.Title</h5>
+            @if (questionCount > 0)
+            {
+                <p class="small section-summary mb-2">
+                    @PaperUiText.SectionSummary(lang, questionCount, marksPerQuestion, totalMarks)
+                </p>
+            }
+            @if (!string.IsNullOrWhiteSpace(paperSection.Instructions))
+            {
+                <p class="small">@paperSection.Instructions</p>
+            }
+            @foreach (var q in sectionQuestions)
+            {
+                var options = ExamPaperQuestionOptionsSerializer.Deserialize(q.OptionsJson)
+                    .Where(o => !string.IsNullOrWhiteSpace(o.OptionText))
+                    .ToList();
+                var displayType = McqOptionDisplayTypes.Normalize(q.OptionDisplayType);
+                var alignment = McqOptionAlignments.Normalize(q.OptionAlignment);
+                var optionsListClass = alignment == McqOptionAlignments.Horizontal
+                    ? "list-unstyled mcq-options mcq-options-horizontal ms-3 mt-2 mb-0"
+                    : "list-unstyled mcq-options mcq-options-vertical ms-3 mt-2 mb-0";
+                var qDir = string.IsNullOrWhiteSpace(q.TextDirection) ? sectionDir : q.TextDirection;
+                var qIsRtl = string.Equals(qDir, "rtl", StringComparison.OrdinalIgnoreCase);
+                <div class="mb-3 exam-question-block @(qIsRtl ? "exam-q-rtl" : "exam-q-ltr")">
+                    @if (string.Equals(q.QuestionType, QuestionTypes.TrueFalse, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var correctTf = (q.CorrectAnswer ?? string.Empty).Trim();
+                        var isTrue = answerKey && (string.Equals(correctTf, "T", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(correctTf, "True", StringComparison.OrdinalIgnoreCase));
+                        var isFalse = answerKey && (string.Equals(correctTf, "F", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(correctTf, "False", StringComparison.OrdinalIgnoreCase));
+                        @* English/Math: Q1. text ........ □ T □ F | Urdu/Arabic: □ T □ F text ...... Q1. *@
+                        var tfRtl = PaperLanguages.IsRtlLanguage(lang)
+                            || (lang == PaperLanguages.Mixed && qIsRtl);
+                        <div class="tf-question-row @(tfRtl ? "tf-row-rtl" : "tf-row-ltr")" aria-label="True or False answer">
+                            @if (!tfRtl)
+                            {
+                                <strong class="exam-q-number" dir="ltr">Q@(q.QuestionNumber).</strong>
+                                <span class="exam-q-text tf-q-grow" dir="ltr" lang="en">@Html.Raw(ExamMathText.ToHtml(q.QuestionText))</span>
+                                <span class="tf-answer-boxes">
+                                    <span class="tf-answer-option @(isTrue ? "tf-correct" : null)">
+                                        <span class="tf-box">@(isTrue ? "T" : "")</span><span class="tf-label">T</span>
+                                    </span>
+                                    <span class="tf-answer-option @(isFalse ? "tf-correct" : null)">
+                                        <span class="tf-box">@(isFalse ? "F" : "")</span><span class="tf-label">F</span>
+                                    </span>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="tf-answer-boxes">
+                                    <span class="tf-answer-option @(isTrue ? "tf-correct" : null)">
+                                        <span class="tf-box">@(isTrue ? "T" : "")</span><span class="tf-label">T</span>
+                                    </span>
+                                    <span class="tf-answer-option @(isFalse ? "tf-correct" : null)">
+                                        <span class="tf-box">@(isFalse ? "F" : "")</span><span class="tf-label">F</span>
+                                    </span>
+                                </span>
+                                <span class="exam-q-text tf-q-grow" dir="@qDir" lang="@(lang == PaperLanguages.Urdu ? "ur" : "ar")">@Html.Raw(ExamMathText.ToHtml(q.QuestionText))</span>
+                                <strong class="exam-q-number" dir="ltr">Q@(q.QuestionNumber).</strong>
+                            }
+                        </div>
+                        @if (answerKey && !string.IsNullOrWhiteSpace(q.CorrectAnswer) && !isTrue && !isFalse)
+                        {
+                            <div class="small text-success">@PaperUiText.CorrectAnswer(lang): @Html.Raw(ExamMathText.ToHtml(q.CorrectAnswer))</div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="exam-question-head @(qIsRtl ? "q-head-rtl" : "q-head-ltr")">
+                            <span class="exam-q-text" dir="@qDir">@Html.Raw(ExamMathText.ToHtml(q.QuestionText))</span>
+                            <strong class="exam-q-number" dir="ltr">Q@(q.QuestionNumber).</strong>
+                        </div>
+                        @if (string.Equals(q.QuestionType, QuestionTypes.MultipleChoice, StringComparison.OrdinalIgnoreCase) && options.Count > 0)
+                        {
+                            <ul class="@optionsListClass">
+                                @for (var i = 0; i < options.Count; i++)
+                                {
+                                    var opt = options[i];
+                                    var isCorrect = answerKey
+                                        && (string.Equals(opt.OptionKey, q.CorrectAnswer, StringComparison.OrdinalIgnoreCase)
+                                            || string.Equals(opt.OptionText, q.CorrectAnswer, StringComparison.OrdinalIgnoreCase)
+                                            || opt.IsCorrect);
+                                    var rowClass = isCorrect ? "fw-semibold text-success" : "";
+                                    <li class="mcq-option-item @rowClass">
+                                        @if (displayType == McqOptionDisplayTypes.Radio)
+                                        {
+                                            <span class="me-1" aria-hidden="true">&#9675;</span>
+                                            <span>@Html.Raw(ExamMathText.ToHtml(opt.OptionText))</span>
+                                        }
+                                        else if (displayType == McqOptionDisplayTypes.Checkbox)
+                                        {
+                                            <span class="me-1" aria-hidden="true">&#9744;</span>
+                                            <span>@Html.Raw(ExamMathText.ToHtml(opt.OptionText))</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@McqOptionDisplayTypes.OptionMarker(displayType, i) @Html.Raw(ExamMathText.ToHtml(opt.OptionText))</span>
+                                        }
+                                        @if (isCorrect)
+                                        {
+                                            <span class="badge text-bg-success ms-1">@PaperUiText.Correct(lang)</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else if (answerKey)
+                        {
+                            if (!string.IsNullOrWhiteSpace(q.CorrectAnswer))
+                            {
+                                <div class="small text-success">@PaperUiText.CorrectAnswer(lang): @Html.Raw(ExamMathText.ToHtml(q.CorrectAnswer))</div>
+                            }
+                            if (!string.IsNullOrWhiteSpace(q.ModelAnswer))
+                            {
+                                <div class="small text-success">@PaperUiText.ModelAnswer(lang): @Html.Raw(ExamMathText.ToHtml(q.ModelAnswer))</div>
+                            }
+                        }
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

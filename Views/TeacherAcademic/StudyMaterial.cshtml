@@ -1,0 +1,40 @@
+@model SchoolManagment.Models.ViewModels.TeacherScopedFilterViewModel
+@{
+    ViewData["Title"] = "Study Material";
+    var rows = ViewBag.Rows as IEnumerable<SchoolManagment.Models.ViewModels.StudyMaterialListItemViewModel>
+        ?? Enumerable.Empty<SchoolManagment.Models.ViewModels.StudyMaterialListItemViewModel>();
+}
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Study Material</h2>
+    <a class="btn btn-primary" asp-action="StudyMaterialCreate">Upload Material</a>
+</div>
+<partial name="_ScopedFilter" model="Model" />
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Title</th><th>Type</th><th>Class</th><th>Subject</th><th>Publish Date</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in rows)
+            {
+                <tr>
+                    <td>@r.Title</td>
+                    <td>@r.MaterialType</td>
+                    <td>@r.ClassName</td>
+                    <td>@r.SubjectName</td>
+                    <td>@r.PublishDate.ToString("dd-MMM-yyyy")</td>
+                    <td><span class="badge text-bg-secondary">@r.Status</span></td>
+                    <td class="text-nowrap">
+                        @if (!string.IsNullOrEmpty(r.FilePath)) { <a class="btn btn-sm btn-outline-primary" href="@r.FilePath" target="_blank">Download</a> }
+                        @if (!string.IsNullOrEmpty(r.ExternalLink)) { <a class="btn btn-sm btn-outline-primary" href="@r.ExternalLink" target="_blank">Open Link</a> }
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="StudyMaterialEdit" asp-route-id="@r.Id">Edit</a>
+                        <form asp-action="StudyMaterialSetStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="status" value="Published" /><button class="btn btn-sm btn-success">Publish</button></form>
+                        <form asp-action="StudyMaterialSetStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="status" value="Archived" /><button class="btn btn-sm btn-warning">Archive</button></form>
+                        <form asp-action="StudyMaterialDelete" method="post" class="d-inline" onsubmit="return confirm('Delete material?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (!rows.Any()) { <p class="text-muted mt-3 mb-0">No study material found.</p> }
+</div>

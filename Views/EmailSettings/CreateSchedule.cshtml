@@ -1,0 +1,54 @@
+@model SchoolManagment.Models.ViewModels.EmailScheduleFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Schedule" : "Edit Schedule";
+}
+
+<h2 class="page-title">@ViewData["Title"]</h2>
+<div class="card-panel" style="max-width:720px;">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="ScheduleName" class="form-label"></label>
+            <input asp-for="ScheduleName" class="form-control" />
+            <span asp-validation-for="ScheduleName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="TemplateKey" class="form-label"></label>
+            <select asp-for="TemplateKey" class="form-select" asp-items="ViewBag.TemplateKeys"></select>
+            <span asp-validation-for="TemplateKey" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="IsEnabled" class="form-check-input" />
+            <label asp-for="IsEnabled" class="form-check-label"></label>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Frequency" class="form-label"></label>
+            <select asp-for="Frequency" class="form-select" asp-items="ViewBag.Frequencies"></select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ScheduledTime" class="form-label"></label>
+            <input asp-for="ScheduledTime" class="form-control" type="time" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="TimeZone" class="form-label"></label>
+            <input asp-for="TimeZone" class="form-control" placeholder="UTC or Windows timezone id" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="DayOfWeek" class="form-label"></label>
+            <select asp-for="DayOfWeek" class="form-select" asp-items="Html.GetEnumSelectList<DayOfWeek>()">
+                <option value="">—</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DayOfMonth" class="form-label"></label>
+            <input asp-for="DayOfMonth" class="form-control" />
+        </div>
+        @if (Model.NextRunAt.HasValue)
+        {
+            <p class="small text-muted">Next run (UTC): @Model.NextRunAt</p>
+        }
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" asp-action="Schedules">Cancel</a>
+    </form>
+</div>

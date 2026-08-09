@@ -1,0 +1,61 @@
+@model IEnumerable<SchoolManagment.Models.EmailQueueItem>
+@{
+    ViewData["Title"] = "Email Queue";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title flex-wrap gap-2">
+    <h2 class="mb-0">Email Queue</h2>
+    <form method="get" class="d-flex gap-2">
+        <select name="status" class="form-select form-select-sm">
+            <option value="">All</option>
+            @foreach (var s in new[] { "Pending", "Processing", "Sent", "Failed", "Cancelled" })
+            {
+                <option value="@s" selected="@(ViewBag.Status as string == s)">@s</option>
+            }
+        </select>
+        <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+    </form>
+</div>
+
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>To</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Attempts</th>
+                    <th>Scheduled</th>
+                    <th>Error</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.ToEmail</td>
+                    <td>@item.Subject</td>
+                    <td>@item.Status</td>
+                    <td>@item.Attempts / @item.MaxAttempts</td>
+                    <td>@item.ScheduledAt.ToString("g")</td>
+                    <td class="small text-danger">@(item.ErrorMessage ?? "")</td>
+                    <td>
+                        @if (item.Status is "Failed" or "Cancelled")
+                        {
+                            <form asp-action="RetryQueueItem" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Retry</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<a class="btn btn-outline-secondary" asp-action="Index">Back</a>

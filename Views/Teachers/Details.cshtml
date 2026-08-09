@@ -1,0 +1,72 @@
+@model SchoolManagment.Models.Teacher
+@{
+    ViewData["Title"] = "Teacher Details";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Teacher Details</h2>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Assignments" asp-route-id="@Model.Id">Assignments</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+    </div>
+</div>
+
+@if (TempData["CreatedTempPassword"] != null)
+{
+    <div class="alert alert-warning">
+        <div><strong>@TempData["PasswordWarning"]</strong></div>
+        <div>Username: <code>@TempData["CreatedUserName"]</code></div>
+        <div>Temporary password: <code>@TempData["CreatedTempPassword"]</code></div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card-panel h-100">
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Employee Code</dt>
+                <dd class="col-sm-7">@Model.EmployeeCode</dd>
+                <dt class="col-sm-5">Name</dt>
+                <dd class="col-sm-7">@Model.FullName</dd>
+                <dt class="col-sm-5">Department</dt>
+                <dd class="col-sm-7">@(Model.Department ?? "—")</dd>
+                <dt class="col-sm-5">Designation</dt>
+                <dd class="col-sm-7">@(Model.Designation ?? "—")</dd>
+                <dt class="col-sm-5">Email</dt>
+                <dd class="col-sm-7">@(Model.Email ?? "—")</dd>
+                <dt class="col-sm-5">Phone</dt>
+                <dd class="col-sm-7">@(Model.Phone ?? "—")</dd>
+                <dt class="col-sm-5">Status</dt>
+                <dd class="col-sm-7">@Model.Status</dd>
+                <dt class="col-sm-5">Username</dt>
+                <dd class="col-sm-7">@(Model.UserName ?? "—")</dd>
+                <dt class="col-sm-5">Must change password</dt>
+                <dd class="col-sm-7">@(ViewBag.MustChangePassword as bool? == true ? "Yes" : "No")</dd>
+                <dt class="col-sm-5">Last login</dt>
+                <dd class="col-sm-7">@(((DateTime?)ViewBag.LastLoginAt)?.ToLocalTime().ToString("g") ?? "—")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-panel h-100">
+            <h5 class="mb-3">Assignments</h5>
+            @if (!Model.Assignments.Any())
+            {
+                <p class="text-muted mb-0">No class/subject assignments.</p>
+            }
+            else
+            {
+                <ul class="mb-0">
+                    @foreach (var a in Model.Assignments.OrderBy(x => x.Class!.Name))
+                    {
+                        <li>
+                            @(a.Class?.Name) @(string.IsNullOrEmpty(a.Class?.Section) ? "" : "- " + a.Class!.Section)
+                            · @a.Subject?.Name · @a.AcademicYear
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

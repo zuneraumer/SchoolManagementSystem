@@ -1,0 +1,70 @@
+@model IReadOnlyList<SchoolManagment.Models.ViewModels.TeacherStudentRowViewModel>
+@{
+    ViewData["Title"] = "Student List";
+}
+
+<div class="page-title">
+    <h2 class="mb-0">Student List</h2>
+    <p class="text-muted mb-0">Students in your assigned classes only</p>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Name, roll no, guardian" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Class</label>
+            <select name="classId" class="form-select" asp-items="ViewBag.Classes">
+                <option value="">All assigned classes</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No students found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Gender</th>
+                        <th>Status</th>
+                        <th>Guardian</th>
+                        <th>Contact</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.RollNumber</td>
+                        <td>@s.FullName</td>
+                        <td>@s.ClassName</td>
+                        <td>@s.Gender</td>
+                        <td><span class="badge text-bg-@(s.Status == "Active" ? "success" : "secondary")">@s.Status</span></td>
+                        <td>@(s.GuardianName ?? "—")</td>
+                        <td>@(s.GuardianPhone ?? "—")</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="StudentProfile" asp-route-id="@s.StudentId">View Profile</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

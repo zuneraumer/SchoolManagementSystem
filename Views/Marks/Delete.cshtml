@@ -1,0 +1,16 @@
+@model SchoolManagment.Models.Mark
+@{
+    ViewData["Title"] = "Delete Marks";
+}
+
+<h2 class="page-title">Delete Marks</h2>
+<div class="card-panel" style="max-width:640px;">
+    <p><strong>@Model.Student?.FullName</strong> — @Model.Subject?.Name</p>
+    <p>Assessment: @(Model.Assessment?.Name ?? Model.ExamName)</p>
+    <p>Marks: @Model.ObtainedMarks (@Model.Percentage% / @Model.Grade)</p>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>

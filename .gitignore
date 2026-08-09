@@ -1,0 +1,44 @@
+# Visual Studio / VS Code
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/*
+
+# Build outputs
+bin/
+obj/
+artifacts/
+*.dll
+*.exe
+*.pdb
+*.cache
+
+# NuGet
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+.nuget-packages/
+
+# Secrets / local env
+.env
+appsettings.*.local.json
+**/secrets.json
+
+# Logs and temp
+*.log
+_run.log
+*.tmp
+*.temp
+
+# Test / coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

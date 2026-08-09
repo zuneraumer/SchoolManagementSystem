@@ -1,0 +1,36 @@
+@model SchoolManagment.Models.Assessment
+@{
+    ViewData["Title"] = "Edit Assessment";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Edit Assessment <span class="badge text-bg-secondary">@Model.MarksWorkflowStatus</span></h2>
+</div>
+
+<div class="card-panel mb-3">
+    <form asp-action="SetMarksStatus" method="post" class="d-flex flex-wrap gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button name="actionName" value="Submit" class="btn btn-sm btn-outline-primary">Submit</button>
+        <button name="actionName" value="Approve" class="btn btn-sm btn-outline-success">Approve</button>
+        <button name="actionName" value="RequestChanges" class="btn btn-sm btn-outline-warning">Request Changes</button>
+        <button name="actionName" value="Publish" class="btn btn-sm btn-success">Publish</button>
+        <button name="actionName" value="Lock" class="btn btn-sm btn-outline-dark">Lock</button>
+        <button name="actionName" value="Reopen" class="btn btn-sm btn-outline-secondary">Reopen</button>
+    </form>
+</div>
+
+<div class="card-panel" style="max-width:840px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="MarksWorkflowStatus" />
+        <partial name="_AssessmentForm" />
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_AssessmentFormScripts" />
+}

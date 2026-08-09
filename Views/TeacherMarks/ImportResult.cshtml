@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Import Result";
+    var ok = (int)(ViewBag.OkCount ?? 0);
+    var saved = (int)(ViewBag.SavedCount ?? 0);
+    var errCount = (int)(ViewBag.ErrorCount ?? 0);
+    var errors = ViewBag.Errors as IEnumerable<string> ?? Enumerable.Empty<string>();
+    var assessmentId = (int)ViewBag.AssessmentId;
+    var classId = (int)ViewBag.ClassId;
+    var subjectId = (int)ViewBag.SubjectId;
+}
+
+<h2 class="page-title">CSV Import Summary</h2>
+<div class="card-panel mb-3">
+    <p><strong>Valid rows:</strong> @ok</p>
+    <p><strong>Saved as draft:</strong> @saved</p>
+    <p><strong>Failed validation:</strong> @errCount</p>
+    @if (errors.Any())
+    {
+        <ul class="mb-0">
+            @foreach (var e in errors)
+            {
+                <li class="text-danger">@e</li>
+            }
+        </ul>
+    }
+</div>
+<p class="text-muted">Invalid rows were skipped and listed above. Valid rows were saved as draft marks.</p>
+<a class="btn btn-primary"
+   asp-action="Entry"
+   asp-route-AssessmentId="@assessmentId"
+   asp-route-ClassId="@classId"
+   asp-route-SubjectId="@subjectId">Open Marks Entry</a>

@@ -1,0 +1,26 @@
+@model SchoolManagment.Models.Subject
+@{
+    ViewData["Title"] = "Delete Subject";
+    var inUse = ViewBag.InUse as bool? ?? false;
+}
+
+<h2 class="page-title">Delete Subject</h2>
+<div class="card-panel" style="max-width:640px;">
+    <h5>@Model.Name (@Model.Code)</h5>
+    <p class="text-muted">Classes: @string.Join(", ", Model.ClassSubjects.Select(cs => cs.Class?.Name).Where(n => n != null))</p>
+    @if (inUse)
+    {
+        <div class="alert alert-warning">This subject is used by students, assessments, or marks and cannot be deleted. Set status to Inactive instead.</div>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit Subject</a>
+        <a class="btn btn-outline-primary" asp-action="Index">Back</a>
+    }
+    else
+    {
+        <p>Are you sure you want to delete this subject?</p>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </form>
+    }
+</div>

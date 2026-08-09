@@ -1,0 +1,137 @@
+@model SchoolManagment.Models.ViewModels.MarkAttendanceFilterViewModel
+@using SchoolManagment.Models
+@{
+    ViewData["Title"] = "Mark Attendance";
+}
+
+<div class="page-title d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-0">Mark Attendance</h2>
+        <p class="text-muted mb-0">Select class and subject, then mark student attendance</p>
+    </div>
+</div>
+
+@if (Model.ExistingLoaded)
+{
+    <div class="alert alert-info">Attendance has already been marked for this class and subject.@(Model.IsSubmitted ? " (Submitted)" : " (Draft)")</div>
+}
+@if (Model.IsLocked)
+{
+    <div class="alert alert-warning">This attendance session is locked and cannot be edited.</div>
+}
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end" id="filterForm">
+        <div class="col-md-2">
+            <label class="form-label">Academic Year</label>
+            <select name="academicYear" class="form-select" asp-items="Model.AcademicYears"></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Date</label>
+            <input type="date" name="attendanceDate" class="form-control" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Class</label>
+            <select name="classId" class="form-select" asp-items="Model.Classes" onchange="this.form.submit()">
+                <option value="">Select class</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Section</label>
+            <select name="section" class="form-select" asp-items="Model.Sections" onchange="this.form.submit()">
+                <option value="">@(Model.Sections.Any() ? "Select" : "—")</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Subject</label>
+            <select name="subjectId" class="form-select" asp-items="Model.Subjects" onchange="this.form.submit()">
+                <option value="">Select subject</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-outline-primary w-100">Load</button>
+        </div>
+    </form>
+</div>
+
+@if (Model.Students.Any())
+{
+    <form asp-action="Mark" method="post" id="attendanceForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="AcademicYear" value="@Model.AcademicYear" />
+        <input type="hidden" name="AttendanceDate" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" />
+        <input type="hidden" name="ClassId" value="@Model.ClassId" />
+        <input type="hidden" name="Section" value="@Model.Section" />
+        <input type="hidden" name="SubjectId" value="@Model.SubjectId" />
+        <input type="hidden" name="Submit" id="submitFlag" value="false" />
+
+        <div class="card-panel mb-3">
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="markAll('@AttendanceStatuses.Present')">Mark All Present</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="markAll('@AttendanceStatuses.Absent')">Mark All Absent</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="markAll('@AttendanceStatuses.Present')">Reset Attendance</button>
+                <button type="submit" class="btn btn-sm btn-primary" @(Model.IsLocked ? "disabled" : null) onclick="document.getElementById('submitFlag').value='false'">Save Draft</button>
+                <button type="submit" class="btn btn-sm btn-success" @(Model.IsLocked ? "disabled" : null) onclick="document.getElementById('submitFlag').value='true'">Submit Attendance</button>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sr.</th>
+                            <th>Photo</th>
+                            <th>Admission No</th>
+                            <th>Roll No</th>
+                            <th>Student Name</th>
+                            <th>Attendance Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Students.Count; i++)
+                    {
+                        var s = Model.Students[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td><span class="student-profile-icon" aria-hidden="true">👤</span></td>
+                            <td>
+                                <input type="hidden" name="Students[@i].StudentId" value="@s.StudentId" />
+                                <input type="hidden" name="Students[@i].RollNumber" value="@s.RollNumber" />
+                                <input type="hidden" name="Students[@i].FullName" value="@s.FullName" />
+                                @s.RollNumber
+                            </td>
+                            <td>@s.RollNumber</td>
+                            <td>@s.FullName</td>
+                            <td>
+                                <select name="Students[@i].Status" class="form-select form-select-sm status-select" @(Model.IsLocked ? "disabled" : null)>
+                                    @foreach (var st in AttendanceStatuses.All)
+                                    {
+                                        <option value="@st" selected="@(s.Status == st)">@st</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <input name="Students[@i].Remarks" class="form-control form-control-sm" value="@s.Remarks" @(Model.IsLocked ? "disabled" : null) />
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+}
+else if (Model.ClassId.HasValue && Model.SubjectId.HasValue)
+{
+    <div class="card-panel"><p class="text-muted mb-0">No active students found for the selected class.</p></div>
+}
+
+@section Scripts {
+<script>
+function markAll(status) {
+    document.querySelectorAll('.status-select').forEach(function (el) { el.value = status; });
+}
+</script>
+}

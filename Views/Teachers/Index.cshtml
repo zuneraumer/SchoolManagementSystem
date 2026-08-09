@@ -1,0 +1,74 @@
+@model IEnumerable<SchoolManagment.Models.Teacher>
+@{
+    ViewData["Title"] = "Teachers";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Teachers</h2>
+    <a class="btn btn-primary" asp-action="Create">Register Teacher</a>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Name, code, email" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                @foreach (var s in SchoolManagment.Models.RecordStatus.All)
+                {
+                    <option value="@s" selected="@(ViewBag.Status as string == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No teachers found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Username</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td>@t.EmployeeCode</td>
+                        <td>@t.FullName</td>
+                        <td>@(t.Department ?? "—")</td>
+                        <td>@(t.Designation ?? "—")</td>
+                        <td>@(t.UserName ?? "—")</td>
+                        <td><span class="badge text-bg-@(t.Status == "Active" ? "success" : "secondary")">@t.Status</span></td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@t.Id">Details</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Assignments" asp-route-id="@t.Id">Assignments</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@t.Id">Edit</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

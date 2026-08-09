@@ -1,0 +1,68 @@
+@model IReadOnlyList<SchoolManagment.Models.ViewModels.TeacherAssignmentRowViewModel>
+@{
+    ViewData["Title"] = "Assigned Classes";
+    var isSubjects = string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "AssignedSubjects", StringComparison.OrdinalIgnoreCase);
+    if (isSubjects)
+    {
+        ViewData["Title"] = "Assigned Subjects";
+    }
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">@ViewData["Title"]</h2>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Class, subject, year" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No assignments found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Subject</th>
+                        <th>Academic Year</th>
+                        <th>Room</th>
+                        <th>Periods/Week</th>
+                        <th>Students</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.ClassName</td>
+                        <td>@(a.Section ?? "—")</td>
+                        <td>@a.SubjectName</td>
+                        <td>@a.AcademicYear</td>
+                        <td>@(a.Room ?? "—")</td>
+                        <td>@(a.PeriodsPerWeek?.ToString() ?? "—")</td>
+                        <td>@a.StudentCount</td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Students" asp-route-classId="@a.ClassId">View Students</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

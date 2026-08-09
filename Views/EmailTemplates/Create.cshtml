@@ -1,0 +1,51 @@
+@model SchoolManagment.Models.ViewModels.EmailTemplateFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Template" : "Edit Template";
+}
+
+<h2 class="page-title">@ViewData["Title"]</h2>
+<div class="card-panel" style="max-width:900px;">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="TemplateKey" class="form-label"></label>
+            <input asp-for="TemplateKey" class="form-control" />
+            <span asp-validation-for="TemplateKey" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="TemplateName" class="form-label"></label>
+            <input asp-for="TemplateName" class="form-control" />
+            <span asp-validation-for="TemplateName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Subject" class="form-label"></label>
+            <input asp-for="Subject" class="form-control" />
+            <span asp-validation-for="Subject" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Body" class="form-label"></label>
+            <textarea asp-for="Body" class="form-control" rows="8"></textarea>
+            <span asp-validation-for="Body" class="text-danger"></span>
+            <div class="form-text">Use variables like {{UserName}}, {{ResetUrl}}. Script tags are stripped.</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="PlainTextBody" class="form-label"></label>
+            <textarea asp-for="PlainTextBody" class="form-control" rows="4"></textarea>
+        </div>
+        <div class="mb-3">
+            <label asp-for="AvailableVariables" class="form-label"></label>
+            <input asp-for="AvailableVariables" class="form-control" />
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

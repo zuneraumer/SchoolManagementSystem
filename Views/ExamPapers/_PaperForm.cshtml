@@ -1,0 +1,103 @@
+@model SchoolManagment.Models.ExamPaper
+@using SchoolManagment.Models
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <label asp-for="PaperTitle" class="form-label"></label>
+        <input asp-for="PaperTitle" class="form-control" />
+        <span asp-validation-for="PaperTitle" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="PaperCode" class="form-label"></label>
+        <input asp-for="PaperCode" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="SchoolName" class="form-label"></label>
+        <input asp-for="SchoolName" class="form-control" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="AcademicYear" class="form-label"></label>
+        <input asp-for="AcademicYear" class="form-control" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Term" class="form-label"></label>
+        <input asp-for="Term" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="ExaminationName" class="form-label"></label>
+        <input asp-for="ExaminationName" class="form-control" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="AssessmentTypeId" class="form-label">Assessment Type</label>
+        <select asp-for="AssessmentTypeId" class="form-select" asp-items="ViewBag.AssessmentTypes">
+            <option value="">-- Select --</option>
+        </select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="TeacherName" class="form-label"></label>
+        <input asp-for="TeacherName" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="ClassId" class="form-label">Class</label>
+        <select asp-for="ClassId" class="form-select" asp-items="ViewBag.Classes" id="ClassId">
+            <option value="">-- Select --</option>
+        </select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="SubjectId" class="form-label">Subject</label>
+        <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects" id="SubjectId">
+            <option value="">-- Select --</option>
+        </select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Language" class="form-label"></label>
+        <select asp-for="Language" class="form-select" asp-items="ViewBag.Languages" id="Language"></select>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label asp-for="TextDirection" class="form-label"></label>
+        <select asp-for="TextDirection" class="form-select" id="TextDirection">
+            <option value="ltr">LTR</option>
+            <option value="rtl">RTL</option>
+        </select>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="ExaminationDate" class="form-label"></label>
+        <input asp-for="ExaminationDate" class="form-control" type="date" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Duration" class="form-label"></label>
+        <input asp-for="Duration" class="form-control" placeholder="e.g. 2 hours" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="TotalMarks" class="form-label"></label>
+        <input asp-for="TotalMarks" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="PassingMarks" class="form-label"></label>
+        <input asp-for="PassingMarks" class="form-control" />
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="GeneralInstructions" class="form-label"></label>
+    <textarea asp-for="GeneralInstructions"
+              class="form-control js-paper-instructions"
+              id="GeneralInstructions"
+              rows="4"
+              dir="@(string.IsNullOrWhiteSpace(Model.TextDirection) ? PaperLanguages.DefaultDirection(Model.Language) : Model.TextDirection)"
+              lang="@(Model.Language == PaperLanguages.Arabic ? "ar" : Model.Language == PaperLanguages.Urdu ? "ur" : "en")"></textarea>
+    <div class="form-text js-instructions-hint">
+        For Arabic/Urdu papers, write instructions in that language. Preview labels (e.g. Instructions) will also appear in Arabic/Urdu with RTL formatting.
+    </div>
+</div>
+

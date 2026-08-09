@@ -1,0 +1,20 @@
+@model SchoolManagment.Models.ViewModels.LessonPlanFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger"></span></div>
+    <div class="col-md-3"><label asp-for="AcademicYear" class="form-label"></label><select asp-for="AcademicYear" class="form-select" asp-items="Model.AcademicYears"></select></div>
+    <div class="col-md-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select" asp-items="Model.StatusOptions"></select></div>
+    <div class="col-md-4"><label asp-for="ClassId" class="form-label">Class</label><select asp-for="ClassId" class="form-select" asp-items="Model.Classes"><option value="">Select</option></select></div>
+    <div class="col-md-4"><label asp-for="SubjectId" class="form-label">Subject</label><select asp-for="SubjectId" class="form-select" asp-items="Model.Subjects"><option value="">Select</option></select></div>
+    <div class="col-md-4"><label asp-for="LessonDate" class="form-label"></label><input asp-for="LessonDate" class="form-control" type="date" /></div>
+    <div class="col-md-4"><label asp-for="Chapter" class="form-label"></label><input asp-for="Chapter" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="Topic" class="form-label"></label><input asp-for="Topic" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="Duration" class="form-label"></label><input asp-for="Duration" class="form-control" /></div>
+    <div class="col-12"><label asp-for="LearningObjectives" class="form-label"></label><textarea asp-for="LearningObjectives" class="form-control" rows="2"></textarea></div>
+    <div class="col-md-6"><label asp-for="TeachingMethod" class="form-label"></label><textarea asp-for="TeachingMethod" class="form-control" rows="2"></textarea></div>
+    <div class="col-md-6"><label asp-for="ResourcesRequired" class="form-label"></label><textarea asp-for="ResourcesRequired" class="form-control" rows="2"></textarea></div>
+    <div class="col-12"><label asp-for="LessonDescription" class="form-label"></label><textarea asp-for="LessonDescription" class="form-control" rows="3"></textarea></div>
+    <div class="col-md-6"><label asp-for="Activities" class="form-label"></label><textarea asp-for="Activities" class="form-control" rows="2"></textarea></div>
+    <div class="col-md-6"><label asp-for="HomeworkFollowUp" class="form-label"></label><textarea asp-for="HomeworkFollowUp" class="form-control" rows="2"></textarea></div>
+    <div class="col-12"><label asp-for="TeacherRemarks" class="form-label"></label><textarea asp-for="TeacherRemarks" class="form-control" rows="2"></textarea></div>
+</div>

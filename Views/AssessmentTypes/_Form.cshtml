@@ -1,0 +1,54 @@
+@model SchoolManagment.Models.AssessmentType
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" class="form-select">
+            <option>Formative</option>
+            <option>Summative</option>
+            <option>Examination</option>
+            <option>Other</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var status in SchoolManagment.Models.RecordStatus.All)
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="DefaultMaxMarks" class="form-label"></label>
+        <input asp-for="DefaultMaxMarks" class="form-control" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DefaultPassingMarks" class="form-label"></label>
+        <input asp-for="DefaultPassingMarks" class="form-control" />
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DefaultWeightage" class="form-label"></label>
+        <input asp-for="DefaultWeightage" class="form-control" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="DisplayOrder" class="form-label"></label>
+        <input asp-for="DisplayOrder" class="form-control" />
+    </div>
+    <div class="col-md-8 mb-3 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="IncludedInFinalResult" class="form-check-input" />
+            <label asp-for="IncludedInFinalResult" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

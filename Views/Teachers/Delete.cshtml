@@ -1,0 +1,16 @@
+@model SchoolManagment.Models.Teacher
+@{
+    ViewData["Title"] = "Delete Teacher";
+}
+
+<div class="card-panel" style="max-width:560px;">
+    <h2 class="page-title">Delete Teacher</h2>
+    <p>Are you sure you want to delete <strong>@Model.FullName</strong> (@Model.EmployeeCode)?</p>
+    <p class="text-muted small">This also removes the teacher login account and class assignments.</p>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </form>
+</div>

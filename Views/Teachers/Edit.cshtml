@@ -1,0 +1,22 @@
+@model SchoolManagment.Models.ViewModels.TeacherFormViewModel
+@{
+    ViewData["Title"] = "Edit Teacher";
+}
+
+<h2 class="page-title">Edit Teacher</h2>
+<div class="card-panel" style="max-width:820px;">
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="HasExistingLogin" />
+        <partial name="_TeacherForm" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

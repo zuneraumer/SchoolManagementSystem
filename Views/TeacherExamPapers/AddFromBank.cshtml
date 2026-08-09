@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Add from Question Bank";
+    var paperId = (int)ViewBag.PaperId;
+    var paperTitle = ViewBag.PaperTitle as string;
+    var questions = ViewBag.Questions as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+}
+
+<div class="page-title d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-0">Add from Question Bank</h2>
+        <p class="text-muted mb-0">@paperTitle</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@paperId">Back to Paper</a>
+</div>
+
+<div class="card-panel">
+    @if (!questions.Any())
+    {
+        <p class="text-muted mb-0">No matching questions in your bank for this class/subject.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Question</th>
+                        <th>Type</th>
+                        <th>Marks</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var q in questions)
+                {
+                    <tr>
+                        <td>@q.Preview</td>
+                        <td>@q.QuestionType</td>
+                        <td>@q.Marks</td>
+                        <td class="text-end">
+                            <form asp-action="AddFromBank" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@paperId" />
+                                <input type="hidden" name="questionBankItemId" value="@q.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Add</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

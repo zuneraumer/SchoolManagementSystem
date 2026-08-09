@@ -1,0 +1,99 @@
+@model SchoolManagment.Models.ViewModels.TeacherAssignmentFormViewModel
+@{
+    ViewData["Title"] = "Teacher Assignments";
+    var assignments = ViewBag.Assignments as IEnumerable<SchoolManagment.Models.TeacherClassSubject>
+        ?? Enumerable.Empty<SchoolManagment.Models.TeacherClassSubject>();
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <div>
+        <h2 class="mb-0">Assignments</h2>
+        <p class="text-muted mb-0">@Model.TeacherName</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.TeacherId">Back</a>
+</div>
+
+<div class="card-panel mb-4" style="max-width:820px;">
+    <h5 class="mb-3">Add Assignment</h5>
+    <form asp-action="Assignments" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="TeacherId" />
+        <div class="col-md-4">
+            <label asp-for="ClassId" class="form-label"></label>
+            <select asp-for="ClassId" class="form-select" asp-items="Model.Classes">
+                <option value="">Select class</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="SubjectId" class="form-label"></label>
+            <select asp-for="SubjectId" class="form-select" asp-items="Model.Subjects">
+                <option value="">Select subject</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AcademicYear" class="form-label"></label>
+            <input asp-for="AcademicYear" class="form-control" />
+            <span asp-validation-for="AcademicYear" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Room" class="form-label"></label>
+            <input asp-for="Room" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PeriodsPerWeek" class="form-label"></label>
+            <input asp-for="PeriodsPerWeek" class="form-control" type="number" min="1" max="40" />
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Add Assignment</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    <h5 class="mb-3">Current Assignments</h5>
+    @if (!assignments.Any())
+    {
+        <p class="text-muted mb-0">No assignments yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Year</th>
+                        <th>Room</th>
+                        <th>Periods</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var a in assignments)
+                {
+                    <tr>
+                        <td>@(a.Class?.Name) @(string.IsNullOrEmpty(a.Class?.Section) ? "" : "- " + a.Class!.Section)</td>
+                        <td>@a.Subject?.Name</td>
+                        <td>@a.AcademicYear</td>
+                        <td>@(a.Room ?? "—")</td>
+                        <td>@(a.PeriodsPerWeek?.ToString() ?? "—")</td>
+                        <td>
+                            <form asp-action="RemoveAssignment" method="post" class="d-inline" onsubmit="return confirm('Remove this assignment?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <input type="hidden" name="teacherId" value="@Model.TeacherId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,14 @@
+@model SchoolManagment.Models.AssessmentType
+@{
+    ViewData["Title"] = "Add Assessment Type";
+}
+
+<h2 class="page-title">Add Assessment Type</h2>
+<div class="card-panel" style="max-width:720px;">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" />
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

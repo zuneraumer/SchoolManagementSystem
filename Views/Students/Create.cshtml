@@ -1,0 +1,22 @@
+@*
+    This is the Create page where an admin can create/register new students.
+*@
+@model SchoolManagment.Models.ViewModels.StudentFormViewModel
+@{
+    ViewData["Title"] = "Register Student";
+}
+
+<h2 class="page-title">Register Student</h2>
+<div class="card-panel" style="max-width:720px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_StudentForm" />
+        <button type="submit" class="btn btn-primary">Register</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_StudentFormScripts" />
+}

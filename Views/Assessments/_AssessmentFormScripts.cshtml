@@ -1,0 +1,31 @@
+<script>
+    document.getElementById('ClassId')?.addEventListener('change', async function () {
+        const subjectSelect = document.getElementById('SubjectId');
+        subjectSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+        if (!this.value) return;
+        const res = await fetch(`/Assessments/GetSubjectsByClass?classId=${this.value}`);
+        const subjects = await res.json();
+        subjects.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.name;
+            subjectSelect.appendChild(opt);
+        });
+    });
+
+    document.getElementById('AssessmentTypeId')?.addEventListener('change', async function () {
+        if (!this.value) return;
+        const res = await fetch(`/Assessments/GetAssessmentType?id=${this.value}`);
+        if (!res.ok) return;
+        const t = await res.json();
+        document.getElementById('AssessmentType').value = t.name;
+        const max = document.getElementById('MaxMarks');
+        const pass = document.getElementById('PassingMarks');
+        const weight = document.getElementById('Weightage');
+        const included = document.getElementById('IncludedInFinalResult');
+        if (max && (!max.value || max.value === '100')) max.value = t.defaultMaxMarks;
+        if (pass) pass.value = t.defaultPassingMarks;
+        if (weight) weight.value = t.defaultWeightage;
+        if (included) included.checked = t.includedInFinalResult;
+    });
+</script>

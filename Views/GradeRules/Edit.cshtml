@@ -1,0 +1,15 @@
+@model SchoolManagment.Models.GradeRule
+@{
+    ViewData["Title"] = "Edit Grade Rule";
+}
+
+<h2 class="page-title">Edit Grade Rule</h2>
+<div class="card-panel" style="max-width:720px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" />
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

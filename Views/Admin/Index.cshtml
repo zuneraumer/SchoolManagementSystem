@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Admin Panel";
+}
+
+<h2 class="page-title">Admin Panel</h2>
+<p class="text-muted">Overview of school data. Use the links below to manage records.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg">
+        <div class="stat-box">
+            <div class="text-muted small">Classes</div>
+            <div class="stat-value">@ViewBag.ClassCount</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="stat-box">
+            <div class="text-muted small">Subjects</div>
+            <div class="stat-value">@ViewBag.SubjectCount</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="stat-box">
+            <div class="text-muted small">Students</div>
+            <div class="stat-value">@ViewBag.StudentCount</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="stat-box">
+            <div class="text-muted small">Assessments</div>
+            <div class="stat-value">@ViewBag.AssessmentCount</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="stat-box">
+            <div class="text-muted small">Marks</div>
+            <div class="stat-value">@ViewBag.MarkCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card-panel">
+            <h5>Classes</h5>
+            <p class="text-muted small">Add and manage school classes.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="Classes" asp-action="Index">Manage Classes</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-panel">
+            <h5>Subjects</h5>
+            <p class="text-muted small">Assign subjects to one or more classes.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="Subjects" asp-action="Index">Manage Subjects</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-panel">
+            <h5>Students</h5>
+            <p class="text-muted small">Register students and assign class/subjects.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="Students" asp-action="Index">Manage Students</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-panel">
+            <h5>Assessments</h5>
+            <p class="text-muted small">Create exams, quizzes, and other assessments.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="Assessments" asp-action="Index">Manage Assessments</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-panel">
+            <h5>Marks Entry</h5>
+            <p class="text-muted small">Enter marks with automatic percentage and grade.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="Marks" asp-action="Index">Manage Marks</a>
+        </div>
+    </div>
+</div>

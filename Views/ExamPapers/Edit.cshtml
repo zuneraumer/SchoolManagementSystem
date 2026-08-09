@@ -1,0 +1,221 @@
+@model SchoolManagment.Models.ExamPaper
+@using SchoolManagment.Models
+@using SchoolManagment.Models.ViewModels
+@{
+    ViewData["Title"] = "Edit Exam Paper";
+    var questionForm = ViewBag.QuestionForm as ExamPaperQuestionFormViewModel
+        ?? new ExamPaperQuestionFormViewModel { PaperId = Model.Id, Marks = 1 };
+    ExamPaperQuestionOptionsSerializer.EnsureFourOptions(questionForm.Options);
+    var editingQuestionId = questionForm.QuestionId;
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Edit Paper <span class="badge text-bg-secondary">@Model.Status</span></h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-primary" asp-action="Preview" asp-route-id="@Model.Id">Preview</a>
+        <a class="btn btn-outline-dark" asp-action="Print" asp-route-id="@Model.Id" target="_blank">Print</a>
+        <a class="btn btn-outline-secondary" asp-action="Preview" asp-route-id="@Model.Id" asp-route-answerKey="true">Answer Key</a>
+        <form asp-action="Duplicate" asp-route-id="@Model.Id" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary">Duplicate</button>
+        </form>
+    </div>
+</div>
+
+<div class="card-panel mb-3">
+    <form asp-action="SetStatus" method="post" class="d-flex flex-wrap gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button name="actionName" value="Submit" class="btn btn-sm btn-outline-primary">Submit</button>
+        <button name="actionName" value="Approve" class="btn btn-sm btn-outline-success">Approve</button>
+        <button name="actionName" value="RequestChanges" class="btn btn-sm btn-outline-warning">Request Changes</button>
+        <button name="actionName" value="Lock" class="btn btn-sm btn-outline-dark">Lock</button>
+        <button name="actionName" value="Reopen" class="btn btn-sm btn-outline-secondary">Reopen</button>
+        <button name="actionName" value="Archive" class="btn btn-sm btn-outline-danger">Archive</button>
+    </form>
+</div>
+
+<div class="card-panel mb-3" style="max-width:960px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_PaperForm" />
+        <button type="submit" class="btn btn-primary">Save Paper</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+    </form>
+</div>
+
+<div class="card-panel mb-3">
+    <h5>Add Section</h5>
+    <form asp-action="AddSection" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="col-md-4">
+            <label class="form-label">Title</label>
+            <input name="title" class="form-control" placeholder="Section A" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Instructions</label>
+            <input name="instructions" class="form-control" placeholder="Attempt any five questions" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Add</button>
+        </div>
+    </form>
+</div>
+
+@foreach (var paperSection in Model.Sections.OrderBy(s => s.DisplayOrder))
+{
+    var isEditingInThisSection = editingQuestionId.HasValue && questionForm.SectionId == paperSection.Id;
+    <div class="card-panel mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <h5 class="mb-0">
+                @paperSection.Title
+                <small class="text-muted">(@paperSection.TotalMarks marks)</small>
+            </h5>
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary js-toggle-section-edit"
+                    data-section-id="@paperSection.Id">
+                Edit Section
+            </button>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(paperSection.Instructions))
+        {
+            <p class="text-muted js-section-instructions-@paperSection.Id" dir="@paperSection.TextDirection">@paperSection.Instructions</p>
+        }
+
+        <form asp-action="EditSection" method="post"
+              class="js-section-edit-form border rounded p-3 mb-3 d-none"
+              data-section-id="@paperSection.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="sectionId" value="@paperSection.Id" />
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Section Title</label>
+                    <input name="title" class="form-control" value="@paperSection.Title" required maxlength="100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Instructions</label>
+                    <input name="instructions" class="form-control" value="@paperSection.Instructions" maxlength="500"
+                           placeholder="e.g. True / False — Attempt all questions" />
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-outline-primary w-100">Save</button>
+                    <button type="button" class="btn btn-outline-secondary js-cancel-section-edit" data-section-id="@paperSection.Id">Cancel</button>
+                </div>
+            </div>
+        </form>
+
+        <ul class="list-unstyled mb-3">
+            @foreach (var q in paperSection.Questions.OrderBy(q => q.DisplayOrder))
+            {
+                var options = ExamPaperQuestionOptionsSerializer.Deserialize(q.OptionsJson)
+                    .Where(o => !string.IsNullOrWhiteSpace(o.OptionText))
+                    .ToList();
+                <li class="mb-3" dir="@q.TextDirection">
+                    <strong>Q@(q.QuestionNumber). @q.QuestionText</strong>
+                    <div class="text-muted small">
+                        (@q.Marks.ToString("0.00") Mark@(q.Marks == 1 ? "" : "s"))
+                        — @(FormatQuestionType(q.QuestionType))
+                        @if (string.Equals(q.QuestionType, QuestionTypes.MultipleChoice, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <text>— @McqOptionDisplayTypes.DisplayLabel(q.OptionDisplayType) — @McqOptionAlignments.Normalize(q.OptionAlignment)</text>
+                        }
+                    </div>
+                    @if (string.Equals(q.QuestionType, QuestionTypes.MultipleChoice, StringComparison.OrdinalIgnoreCase) && options.Count > 0)
+                    {
+                        var listDisplay = McqOptionDisplayTypes.Normalize(q.OptionDisplayType);
+                        var listAlign = McqOptionAlignments.Normalize(q.OptionAlignment);
+                        var listClass = listAlign == McqOptionAlignments.Horizontal
+                            ? "list-unstyled mcq-options mcq-options-horizontal ms-3 mt-1 mb-1"
+                            : "list-unstyled mcq-options mcq-options-vertical ms-3 mt-1 mb-1";
+                        <ul class="@listClass">
+                            @for (var i = 0; i < options.Count; i++)
+                            {
+                                var opt = options[i];
+                                <li class="mcq-option-item">
+                                    @if (listDisplay == McqOptionDisplayTypes.Radio)
+                                    {
+                                        <span>&#9675; @opt.OptionText</span>
+                                    }
+                                    else if (listDisplay == McqOptionDisplayTypes.Checkbox)
+                                    {
+                                        <span>&#9744; @opt.OptionText</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@McqOptionDisplayTypes.OptionMarker(listDisplay, i) @opt.OptionText</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <div class="mt-1">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           asp-action="Edit"
+                           asp-route-id="@Model.Id"
+                           asp-route-editQuestionId="@q.Id">Edit</a>
+                        <form asp-action="DeleteQuestion" method="post" class="d-inline"
+                              onsubmit="return confirm('Remove this question?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="questionId" value="@q.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        @if (isEditingInThisSection)
+        {
+            <partial name="_QuestionForm" model="questionForm" />
+        }
+        else
+        {
+            var addForm = new ExamPaperQuestionFormViewModel
+            {
+                PaperId = Model.Id,
+                SectionId = paperSection.Id,
+                QuestionType = QuestionTypes.ShortAnswer,
+                Marks = 1,
+                OptionDisplayType = McqOptionDisplayTypes.Alphabetical,
+                OptionAlignment = McqOptionAlignments.Vertical,
+                Options = questionForm.SectionId == paperSection.Id && !questionForm.QuestionId.HasValue
+                    ? questionForm.Options
+                    :
+                    [
+                        new() { OptionKey = "A", DisplayOrder = 1 },
+                        new() { OptionKey = "B", DisplayOrder = 2 },
+                        new() { OptionKey = "C", DisplayOrder = 3 },
+                        new() { OptionKey = "D", DisplayOrder = 4 }
+                    ]
+            };
+            if (questionForm.SectionId == paperSection.Id && !questionForm.QuestionId.HasValue
+                && !ViewData.ModelState.IsValid)
+            {
+                addForm = questionForm;
+            }
+            <partial name="_QuestionForm" model="addForm" />
+        }
+    </div>
+}
+
+@functions {
+    string FormatQuestionType(string type) => type switch
+    {
+        QuestionTypes.MultipleChoice => "Multiple Choice",
+        QuestionTypes.TrueFalse => "True / False",
+        QuestionTypes.FillInBlank => "Fill in the Blank",
+        QuestionTypes.ShortAnswer => "Short Answer",
+        QuestionTypes.LongAnswer => "Long Answer",
+        QuestionTypes.MathProblem => "Math Problem",
+        _ => type
+    };
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/exam-papers.js" asp-append-version="true"></script>
+}

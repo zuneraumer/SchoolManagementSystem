@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = ViewBag.Feature as string ?? "Coming Soon";
+    var feature = ViewBag.Feature as string ?? "This module";
+}
+
+<div class="card-panel text-center py-5">
+    <h2 class="mb-2">@feature</h2>
+    <p class="text-muted mb-4">This module will be available in the next Teacher Portal phase.</p>
+    <a class="btn btn-primary" asp-action="Dashboard">Back to Dashboard</a>
+</div>

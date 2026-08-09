@@ -1,0 +1,70 @@
+@model IEnumerable<SchoolManagment.Models.Mark>
+@{
+    ViewData["Title"] = "Marks";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Marks Entry</h2>
+    <a class="btn btn-primary" asp-action="Create">Enter Marks</a>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Class</label>
+            <select name="classId" class="form-select" asp-items="ViewBag.Classes">
+                <option value="">All Classes</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No marks recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Date</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Student</th>
+                        <th>Marks</th>
+                        <th>%</th>
+                        <th>Grade</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(item.Assessment?.Name ?? item.ExamName)</td>
+                        <td>@(item.Assessment?.AssessmentDate.ToString("yyyy-MM-dd") ?? item.ExamDate.ToString("yyyy-MM-dd"))</td>
+                        <td>@item.Class?.Name</td>
+                        <td>@item.Subject?.Name</td>
+                        <td>@item.Student?.FullName</td>
+                        <td>@item.ObtainedMarks / @(item.Assessment?.MaxMarks ?? item.Subject?.MaxMarks)</td>
+                        <td>@item.Percentage</td>
+                        <td>@item.Grade</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id"
+                               onclick="return confirm('Delete this marks record?');">Delete</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

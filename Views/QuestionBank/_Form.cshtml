@@ -1,0 +1,77 @@
+@model SchoolManagment.Models.QuestionBankItem
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="ClassId" class="form-label">Class</label>
+        <select asp-for="ClassId" class="form-select" asp-items="ViewBag.Classes">
+            <option value="">Optional</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SubjectId" class="form-label">Subject</label>
+        <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects">
+            <option value="">Optional</option>
+        </select>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="QuestionType" class="form-label"></label>
+        <select asp-for="QuestionType" class="form-select" asp-items="ViewBag.QuestionTypes"></select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Language" class="form-label"></label>
+        <select asp-for="Language" class="form-select" asp-items="ViewBag.Languages" id="Language"></select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="TextDirection" class="form-label"></label>
+        <select asp-for="TextDirection" class="form-select" id="TextDirection">
+            <option value="ltr">LTR</option>
+            <option value="rtl">RTL</option>
+        </select>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="QuestionText" class="form-label"></label>
+    <textarea asp-for="QuestionText" class="form-control" rows="4" dir="@Model.TextDirection"></textarea>
+    <span asp-validation-for="QuestionText" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label asp-for="Marks" class="form-label"></label>
+        <input asp-for="Marks" class="form-control" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Difficulty" class="form-label"></label>
+        <select asp-for="Difficulty" class="form-select" asp-items="ViewBag.Difficulties"></select>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Chapter" class="form-label"></label>
+        <input asp-for="Chapter" class="form-control" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Topic" class="form-label"></label>
+        <input asp-for="Topic" class="form-control" />
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="CorrectAnswer" class="form-label"></label>
+    <textarea asp-for="CorrectAnswer" class="form-control" rows="2"></textarea>
+</div>
+<div class="mb-3">
+    <label asp-for="ModelAnswer" class="form-label"></label>
+    <textarea asp-for="ModelAnswer" class="form-control" rows="2"></textarea>
+</div>
+<div class="mb-3">
+    <label asp-for="Explanation" class="form-label"></label>
+    <textarea asp-for="Explanation" class="form-control" rows="2"></textarea>
+</div>
+<div class="mb-3">
+    <label asp-for="TeacherNotes" class="form-label"></label>
+    <textarea asp-for="TeacherNotes" class="form-control" rows="2"></textarea>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IsMandatory" class="form-check-input" />
+    <label asp-for="IsMandatory" class="form-check-label"></label>
+</div>

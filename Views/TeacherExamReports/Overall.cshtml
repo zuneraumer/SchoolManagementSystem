@@ -1,0 +1,91 @@
+@model IEnumerable<SchoolManagment.Services.Exam.StudentResultSummary>
+@{
+    ViewData["Title"] = "Overall Results";
+    var filter = ViewBag.Filter as SchoolManagment.Models.ViewModels.TeacherReportFilterViewModel
+        ?? new SchoolManagment.Models.ViewModels.TeacherReportFilterViewModel();
+    dynamic? summary = ViewBag.Summary;
+}
+
+<h2 class="page-title">Overall Results</h2>
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Class (optional)</label>
+            <select name="ClassId" class="form-select" asp-items="filter.Classes">
+                <option value="">All Assigned Classes</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Generate</button>
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-outline-dark" onclick="window.print()">Print</button>
+        </div>
+    </form>
+</div>
+
+@if (summary != null)
+{
+    <div class="card-panel mb-3">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3"><strong>Total</strong><div>@summary.TotalStudents</div></div>
+            <div class="col-6 col-md-3"><strong>Appeared</strong><div>@summary.Appeared</div></div>
+            <div class="col-6 col-md-3"><strong>Passed</strong><div>@summary.Passed</div></div>
+            <div class="col-6 col-md-3"><strong>Failed</strong><div>@summary.Failed</div></div>
+            <div class="col-6 col-md-3"><strong>Pass %</strong><div>@summary.PassPercentage</div></div>
+            <div class="col-6 col-md-3"><strong>Fail %</strong><div>@summary.FailPercentage</div></div>
+            <div class="col-6 col-md-3"><strong>Highest %</strong><div>@summary.Highest</div></div>
+            <div class="col-6 col-md-3"><strong>Average %</strong><div>@summary.Average</div></div>
+        </div>
+    </div>
+
+    <div class="card-panel mb-3">
+        <h5>Grade Distribution</h5>
+        <ul class="mb-0">
+            @foreach (var g in summary.GradeDistribution)
+            {
+                <li>@g.Grade: @g.Count</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="card-panel">
+    <h5>Ranked Students</h5>
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No published results available for your classes.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Roll</th>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>%</th>
+                        <th>Grade</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var s in Model.Take(100))
+                {
+                    <tr>
+                        <td>@(s.Position == 0 ? "-" : s.Position)</td>
+                        <td>@s.RollNumber</td>
+                        <td>@s.StudentName</td>
+                        <td>@s.ClassName</td>
+                        <td>@s.OverallPercentage</td>
+                        <td>@s.OverallGrade</td>
+                        <td>@s.PassFail</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

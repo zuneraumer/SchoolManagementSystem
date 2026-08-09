@@ -1,0 +1,72 @@
+@model SchoolManagment.Services.Exam.StudentResultSummary
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Result Card - @Model.StudentName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body { padding: 24px; }
+        @@media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="no-print mb-3">
+        <button onclick="window.print()" class="btn btn-primary">Print</button>
+        <button onclick="window.close()" class="btn btn-outline-secondary">Close</button>
+    </div>
+    <div class="text-center mb-3">
+        <h3>School Management System</h3>
+        <h4>Student Result Card</h4>
+    </div>
+    <div class="row mb-3">
+        <div class="col-4"><strong>Name:</strong> @Model.StudentName</div>
+        <div class="col-4"><strong>Roll No:</strong> @Model.RollNumber</div>
+        <div class="col-4"><strong>Class:</strong> @Model.ClassName</div>
+    </div>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Max</th>
+                <th>Obtained</th>
+                <th>%</th>
+                <th>Grade</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model.Subjects)
+        {
+            <tr>
+                <td>@s.SubjectName</td>
+                <td>@s.MaxMarks</td>
+                <td>@s.ObtainedMarks</td>
+                <td>@s.Percentage</td>
+                <td>@s.Grade</td>
+                <td>@s.ResultStatus</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <div class="row mt-3">
+        <div class="col-3"><strong>Total:</strong> @Model.TotalObtainedMarks / @Model.TotalMaxMarks</div>
+        <div class="col-3"><strong>Percentage:</strong> @Model.OverallPercentage%</div>
+        <div class="col-3"><strong>Grade:</strong> @Model.OverallGrade</div>
+        <div class="col-3"><strong>Result:</strong> @Model.PassFail</div>
+    </div>
+    @if (Model.Position > 0)
+    {
+        <p class="mt-2"><strong>Position:</strong> @Model.Position</p>
+    }
+    <div class="row mt-5">
+        <div class="col-4">Class Teacher: ____________</div>
+        <div class="col-4">Principal: ____________</div>
+        <div class="col-4">Date: ____________</div>
+    </div>
+</body>
+</html>

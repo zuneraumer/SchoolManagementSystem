@@ -1,0 +1,52 @@
+@model SchoolManagment.Models.ClassHomework
+@{ ViewData["Title"] = "Homework Details"; }
+<div class="d-flex justify-content-between page-title">
+    <h2 class="mb-0">@Model.Title</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="HomeworkSetStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="status" value="Published" /><button class="btn btn-success btn-sm">Publish</button></form>
+        <form asp-action="HomeworkSetStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="status" value="Closed" /><button class="btn btn-warning btn-sm">Close</button></form>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="HomeworkEdit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Homework">Back</a>
+    </div>
+</div>
+<div class="card-panel mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Class / Subject</dt><dd class="col-sm-9">@Model.Class?.Name · @Model.Subject?.Name</dd>
+        <dt class="col-sm-3">Dates</dt><dd class="col-sm-9">@Model.AssignedDate.ToString("dd-MMM-yyyy") → @Model.DueDate.ToString("dd-MMM-yyyy")</dd>
+        <dt class="col-sm-3">Marks</dt><dd class="col-sm-9">@(Model.TotalMarks?.ToString() ?? "—")</dd>
+        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@Model.Status</dd>
+        <dt class="col-sm-3">Description</dt><dd class="col-sm-9">@(Model.Description ?? "—")</dd>
+        <dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">@(Model.Instructions ?? "—")</dd>
+        <dt class="col-sm-3">Attachment</dt>
+        <dd class="col-sm-9">
+            @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+            { <a href="@Model.AttachmentPath" target="_blank">@(Model.AttachmentOriginalName ?? "Download")</a> }
+            else { <span>—</span> }
+        </dd>
+    </dl>
+</div>
+<div class="card-panel">
+    <h5>Student Submissions</h5>
+    @if (!Model.Submissions.Any())
+    {
+        <p class="text-muted mb-0">No submissions recorded yet.</p>
+    }
+    else
+    {
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Marks</th><th>Feedback</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Submissions.OrderBy(x => x.Student!.RollNumber))
+            {
+                <tr>
+                    <td>@s.Student?.FullName</td>
+                    <td>@(s.SubmissionDate?.ToLocalTime().ToString("g") ?? "—")</td>
+                    <td>@s.SubmissionStatus</td>
+                    <td>@(s.Marks?.ToString() ?? "—")</td>
+                    <td>@(s.TeacherFeedback ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>

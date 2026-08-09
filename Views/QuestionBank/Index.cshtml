@@ -1,0 +1,91 @@
+@model IEnumerable<SchoolManagment.Models.QuestionBankItem>
+@{
+    ViewData["Title"] = "Question Bank";
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Question Bank</h2>
+    <a class="btn btn-primary" asp-action="Create">Add Question</a>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Subject</label>
+            <select name="subjectId" class="form-select" asp-items="ViewBag.Subjects">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Language</label>
+            <select name="language" class="form-select" asp-items="ViewBag.Languages">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Type</label>
+            <select name="questionType" class="form-select" asp-items="ViewBag.QuestionTypes">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Search</label>
+            <input name="q" class="form-control" value="@Context.Request.Query["q"]" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No questions found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Question</th>
+                        <th>Type</th>
+                        <th>Subject</th>
+                        <th>Lang</th>
+                        <th>Marks</th>
+                        <th>Difficulty</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td dir="@item.TextDirection" style="max-width:360px;">
+                            @(item.QuestionText.Length > 120 ? item.QuestionText[..120] + "…" : item.QuestionText)
+                        </td>
+                        <td>@item.QuestionType</td>
+                        <td>@item.Subject?.Name</td>
+                        <td>@item.Language</td>
+                        <td>@item.Marks</td>
+                        <td>@item.Difficulty</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                            <form asp-action="Duplicate" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Duplicate</button>
+                            </form>
+                            <form asp-action="Archive" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Archive this question?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,11 @@
+@model SchoolManagment.Models.ViewModels.StudyMaterialFormViewModel
+@{ ViewData["Title"] = "Edit Study Material"; }
+<h2 class="page-title">Edit Study Material</h2>
+<div class="card-panel">
+    <form asp-action="StudyMaterialEdit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_StudyMaterialForm" />
+        <div class="mt-3"><button class="btn btn-primary" type="submit">Update</button> <a class="btn btn-outline-secondary" asp-action="StudyMaterial">Cancel</a></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

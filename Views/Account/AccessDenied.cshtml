@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="card-panel auth-card text-center">
+    <h2 class="page-title">Access Denied</h2>
+    <p class="text-muted">You do not have permission to view this page.</p>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Go to Admin Panel</a>
+    }
+    else if (User.IsInRole("Student"))
+    {
+        <a class="btn btn-primary" asp-controller="Student" asp-action="Dashboard">Go to Student Dashboard</a>
+    }
+    else
+    {
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Go to Login</a>
+    }
+</div>

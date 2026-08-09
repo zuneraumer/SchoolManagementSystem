@@ -1,0 +1,91 @@
+@model SchoolManagment.Models.ViewModels.TeacherFormViewModel
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="EmployeeCode" class="form-label"></label>
+        <input asp-for="EmployeeCode" class="form-control" />
+        <span asp-validation-for="EmployeeCode" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Gender" class="form-label"></label>
+        <select asp-for="Gender" class="form-select" asp-items="Model.GenderOptions"></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Department" class="form-label"></label>
+        <input asp-for="Department" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Designation" class="form-label"></label>
+        <input asp-for="Designation" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="JoiningDate" class="form-label"></label>
+        <input asp-for="JoiningDate" class="form-control" type="date" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select" asp-items="Model.StatusOptions"></select>
+    </div>
+</div>
+
+<hr class="my-4" />
+<h5>Login Account</h5>
+<div class="form-check mb-3">
+    <input asp-for="EnableLogin" class="form-check-input" />
+    <label asp-for="EnableLogin" class="form-check-label"></label>
+</div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="UserName" class="form-label"></label>
+        <input asp-for="UserName" class="form-control" />
+        <span asp-validation-for="UserName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="TemporaryPassword" class="form-label"></label>
+        <input asp-for="TemporaryPassword" class="form-control" />
+        <span asp-validation-for="TemporaryPassword" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ConfirmTemporaryPassword" class="form-label"></label>
+        <input asp-for="ConfirmTemporaryPassword" class="form-control" />
+        <span asp-validation-for="ConfirmTemporaryPassword" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <div class="form-check">
+            <input asp-for="MustChangePassword" class="form-check-input" />
+            <label asp-for="MustChangePassword" class="form-check-label"></label>
+        </div>
+    </div>
+    @if (Model.HasExistingLogin)
+    {
+        <div class="col-md-6">
+            <div class="form-check">
+                <input asp-for="ResetPassword" class="form-check-input" />
+                <label asp-for="ResetPassword" class="form-check-label"></label>
+            </div>
+        </div>
+    }
+</div>

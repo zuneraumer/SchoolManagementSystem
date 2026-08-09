@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Exam Reports";
+}
+
+<h2 class="page-title">Examination Reports</h2>
+<div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card-panel h-100">
+            <h5>Student-wise</h5>
+            <p class="text-muted small">Result card with subject breakdown, grades, and position.</p>
+            <a class="btn btn-primary" asp-action="StudentWise">Open</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-panel h-100">
+            <h5>Class-wise</h5>
+            <p class="text-muted small">All students in a class with totals, grades, and ranks.</p>
+            <a class="btn btn-primary" asp-action="ClassWise">Open</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-panel h-100">
+            <h5>Subject-wise</h5>
+            <p class="text-muted small">Subject performance with average, pass/fail rates.</p>
+            <a class="btn btn-primary" asp-action="SubjectWise">Open</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-panel h-100">
+            <h5>Overall</h5>
+            <p class="text-muted small">School-wide summary, grade distribution, top performers.</p>
+            <a class="btn btn-primary" asp-action="Overall">Open</a>
+        </div>
+    </div>
+</div>

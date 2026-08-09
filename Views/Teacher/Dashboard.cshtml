@@ -1,0 +1,173 @@
+@model SchoolManagment.Models.ViewModels.TeacherDashboardViewModel
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+}
+
+<div class="page-title d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+        <h2 class="mb-1">Welcome, @Model.FullName</h2>
+        <p class="text-muted mb-0">Teacher Portal · Academic Year @Model.AcademicYear</p>
+    </div>
+    <span class="badge text-bg-@(Model.AccountStatus == "Active" ? "success" : "secondary")">@Model.AccountStatus</span>
+</div>
+
+<div class="card-panel mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="mb-0">Teacher Profile</h5>
+        <a class="btn btn-sm btn-outline-primary" asp-action="Profile">View full profile</a>
+    </div>
+    <div class="row g-3 teacher-profile-grid">
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Full Name</div>
+            <div class="fw-semibold">@Model.FullName</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">First Name</div>
+            <div class="fw-semibold">@Model.FirstName</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Last Name</div>
+            <div class="fw-semibold">@Model.LastName</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Employee Code</div>
+            <div class="fw-semibold">@Model.EmployeeCode</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Gender</div>
+            <div class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.Gender) ? "—" : Model.Gender)</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Status</div>
+            <div class="fw-semibold">
+                <span class="badge text-bg-@(Model.AccountStatus == "Active" ? "success" : "secondary")">@Model.AccountStatus</span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Department</div>
+            <div class="fw-semibold text-break">@(Model.Department ?? "—")</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Designation</div>
+            <div class="fw-semibold text-break">@(Model.Designation ?? "—")</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Joining Date</div>
+            <div class="fw-semibold">@Model.JoiningDate.ToString("dd MMM yyyy")</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Email</div>
+            <div class="fw-semibold text-break">@(Model.Email ?? "—")</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Phone</div>
+            <div class="fw-semibold">@(Model.Phone ?? "—")</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Username</div>
+            <div class="fw-semibold text-break">@Model.UserName</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Academic Year</div>
+            <div class="fw-semibold">@Model.AcademicYear</div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-muted small">Last Login</div>
+            <div class="fw-semibold">@(Model.LastLoginAt?.ToLocalTime().ToString("g") ?? "—")</div>
+        </div>
+        <div class="col-12">
+            <div class="text-muted small">Address</div>
+            <div class="fw-semibold text-break">@(string.IsNullOrWhiteSpace(Model.Address) ? "—" : Model.Address)</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Assigned Classes</div><div class="fs-4 fw-semibold">@Model.AssignedClassesCount</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Assigned Subjects</div><div class="fs-4 fw-semibold">@Model.AssignedSubjectsCount</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Total Students</div><div class="fs-4 fw-semibold">@Model.TotalStudents</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Upcoming Exams</div><div class="fs-4 fw-semibold">@Model.UpcomingExams</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Pending Marks</div><div class="fs-4 fw-semibold">@Model.PendingMarksSubmission</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Today's Attendance</div><div class="fs-4 fw-semibold text-muted">—</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Pending Homework</div><div class="fs-4 fw-semibold text-muted">—</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box h-100"><div class="text-muted small">Pending Assignments</div><div class="fs-4 fw-semibold text-muted">—</div></div></div>
+</div>
+
+<div class="card-panel mb-4">
+    <h5 class="mb-3">Quick Actions</h5>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary btn-sm" asp-action="MyClasses">My Classes</a>
+        <a class="btn btn-outline-primary btn-sm" asp-action="Students">Student List</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="TeacherAttendance" asp-action="Mark">Mark Attendance</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="TeacherAcademic" asp-action="HomeworkCreate">Create Homework</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="ComingSoon" asp-route-feature="Create Exam Paper">Create Exam Paper</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="ComingSoon" asp-route-feature="Enter Exam Marks">Enter Exam Marks</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="ComingSoon" asp-route-feature="View Reports">View Reports</a>
+        <a class="btn btn-outline-primary btn-sm" asp-action="Profile">My Profile</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Assigned Classes</h5>
+                <a class="small" asp-action="MyClasses">View all</a>
+            </div>
+            @if (!Model.Assignments.Any())
+            {
+                <p class="text-muted mb-0">No class/subject assignments yet. Ask an administrator to assign classes.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Subject</th>
+                                <th>Year</th>
+                                <th>Students</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var a in Model.Assignments.Take(8))
+                        {
+                            <tr>
+                                <td>@a.ClassName @(string.IsNullOrEmpty(a.Section) ? "" : "- " + a.Section)</td>
+                                <td>@a.SubjectName</td>
+                                <td>@a.AcademicYear</td>
+                                <td>@a.StudentCount</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card-panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Students</h5>
+                <a class="small" asp-action="Students">View all</a>
+            </div>
+            @if (!Model.RecentStudents.Any())
+            {
+                <p class="text-muted mb-0">No students in your assigned classes.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0 small">
+                    @foreach (var s in Model.RecentStudents)
+                    {
+                        <li class="mb-2">
+                            <a asp-action="StudentProfile" asp-route-id="@s.StudentId">@s.FullName</a>
+                            <span class="text-muted">· @s.RollNumber · @s.ClassName</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

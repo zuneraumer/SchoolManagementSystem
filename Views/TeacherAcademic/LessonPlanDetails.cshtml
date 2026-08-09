@@ -1,0 +1,25 @@
+@model SchoolManagment.Models.LessonPlan
+@{ ViewData["Title"] = "Lesson Plan Details"; }
+<div class="d-flex justify-content-between page-title">
+    <h2 class="mb-0">@Model.Title</h2>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="LessonPlanEdit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-secondary" asp-action="LessonPlan">Back</a>
+    </div>
+</div>
+<div class="card-panel">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@Model.LessonDate.ToString("dd-MMM-yyyy")</dd>
+        <dt class="col-sm-3">Class / Subject</dt><dd class="col-sm-9">@Model.Class?.Name @(Model.Section ?? Model.Class?.Section) · @Model.Subject?.Name</dd>
+        <dt class="col-sm-3">Chapter / Topic</dt><dd class="col-sm-9">@(Model.Chapter ?? "—") / @(Model.Topic ?? "—")</dd>
+        <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">@(Model.Duration ?? "—")</dd>
+        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@Model.Status</dd>
+        <dt class="col-sm-3">Objectives</dt><dd class="col-sm-9">@(Model.LearningObjectives ?? "—")</dd>
+        <dt class="col-sm-3">Method</dt><dd class="col-sm-9">@(Model.TeachingMethod ?? "—")</dd>
+        <dt class="col-sm-3">Resources</dt><dd class="col-sm-9">@(Model.ResourcesRequired ?? "—")</dd>
+        <dt class="col-sm-3">Description</dt><dd class="col-sm-9">@(Model.LessonDescription ?? "—")</dd>
+        <dt class="col-sm-3">Activities</dt><dd class="col-sm-9">@(Model.Activities ?? "—")</dd>
+        <dt class="col-sm-3">Homework</dt><dd class="col-sm-9">@(Model.HomeworkFollowUp ?? "—")</dd>
+        <dt class="col-sm-3">Remarks</dt><dd class="col-sm-9">@(Model.TeacherRemarks ?? "—")</dd>
+    </dl>
+</div>

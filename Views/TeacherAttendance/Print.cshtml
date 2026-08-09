@@ -1,0 +1,35 @@
+@model SchoolManagment.Models.ViewModels.AttendanceSessionDetailsViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Print Attendance";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Attendance @Model.AttendanceDate.ToString("yyyy-MM-dd")</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>@@media print { .no-print { display:none !important; } }</style>
+</head>
+<body class="p-4">
+    <div class="no-print mb-3">
+        <button class="btn btn-primary" onclick="window.print()">Print</button>
+        <button class="btn btn-outline-secondary" onclick="window.close()">Close</button>
+    </div>
+    <h3>Attendance Sheet</h3>
+    <p>
+        Date: <strong>@Model.AttendanceDate.ToString("dd-MMM-yyyy")</strong><br />
+        Class: <strong>@Model.ClassName</strong> · Section: <strong>@(Model.Section ?? "—")</strong><br />
+        Subject: <strong>@Model.SubjectName</strong> · Year: <strong>@Model.AcademicYear</strong>
+    </p>
+    <table class="table table-bordered">
+        <thead><tr><th>Roll No</th><th>Student Name</th><th>Status</th><th>Remarks</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Students)
+        {
+            <tr><td>@s.RollNumber</td><td>@s.FullName</td><td>@s.Status</td><td>@(s.Remarks ?? "")</td></tr>
+        }
+        </tbody>
+    </table>
+</body>
+</html>

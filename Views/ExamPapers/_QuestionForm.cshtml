@@ -1,0 +1,107 @@
+@model SchoolManagment.Models.ViewModels.ExamPaperQuestionFormViewModel
+@using SchoolManagment.Models
+@using SchoolManagment.Models.ViewModels
+@{
+    ExamPaperQuestionOptionsSerializer.EnsureFourOptions(Model.Options);
+    var isEdit = Model.QuestionId.HasValue;
+    var actionName = isEdit ? "EditQuestion" : "AddQuestion";
+    if (string.IsNullOrWhiteSpace(Model.OptionDisplayType))
+    {
+        Model.OptionDisplayType = McqOptionDisplayTypes.Alphabetical;
+    }
+    if (string.IsNullOrWhiteSpace(Model.OptionAlignment))
+    {
+        Model.OptionAlignment = McqOptionAlignments.Vertical;
+    }
+}
+
+<form asp-action="@actionName" method="post" class="js-question-form border-top pt-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="PaperId" />
+    <input type="hidden" asp-for="SectionId" />
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="QuestionId" />
+        <h6 class="mb-2">Edit Question</h6>
+    }
+    else
+    {
+        <h6 class="mb-2">Add Question</h6>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label asp-for="QuestionText" class="form-label"></label>
+            <input asp-for="QuestionText" class="form-control" placeholder="e.g. What is the value of 7^2?" />
+            <div class="form-text">Use ^ for superscript (7^2 → 7²). Also supports \(7^2\) or 7^{2}.</div>
+            <span asp-validation-for="QuestionText" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="QuestionType" class="form-label"></label>
+            <select asp-for="QuestionType" class="form-select js-question-type" asp-items="ViewBag.QuestionTypes"></select>
+            <span asp-validation-for="QuestionType" class="text-danger"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Marks" class="form-label"></label>
+            <input asp-for="Marks" class="form-control" type="number" step="0.5" min="0.01" />
+            <span asp-validation-for="Marks" class="text-danger"></span>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">@(isEdit ? "Update" : "Add Question")</button>
+            @if (isEdit)
+            {
+                <a class="btn btn-link btn-sm w-100" asp-action="Edit" asp-route-id="@Model.PaperId">Cancel</a>
+            }
+        </div>
+    </div>
+
+    <div class="js-mcq-display-type row g-2 align-items-end mt-2 @(Model.IsMultipleChoice ? "" : "d-none")">
+        <div class="col-md-4">
+            <label asp-for="OptionDisplayType" class="form-label"></label>
+            <select asp-for="OptionDisplayType" class="form-select" asp-items="ViewBag.OptionDisplayTypes"></select>
+            <span asp-validation-for="OptionDisplayType" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="OptionAlignment" class="form-label"></label>
+            <select asp-for="OptionAlignment" class="form-select" asp-items="ViewBag.OptionAlignments"></select>
+            <span asp-validation-for="OptionAlignment" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="js-mcq-options mt-3 @(Model.IsMultipleChoice ? "" : "d-none")">
+        <label class="form-label fw-semibold">Options</label>
+        <span asp-validation-for="Options" class="text-danger d-block"></span>
+        <span asp-validation-for="CorrectOptionIndex" class="text-danger d-block"></span>
+
+        @for (var i = 0; i < 4; i++)
+        {
+            <div class="row g-2 align-items-center mb-2">
+                <div class="col-auto">
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="CorrectOptionIndex"
+                               id="correct_@(Model.SectionId)_@(Model.QuestionId ?? 0)_@i"
+                               value="@i"
+                               @(Model.CorrectOptionIndex == i ? "checked" : null) />
+                        <label class="form-check-label" for="correct_@(Model.SectionId)_@(Model.QuestionId ?? 0)_@i">
+                            Option @(Model.Options[i].OptionKey):
+                        </label>
+                    </div>
+                </div>
+                <div class="col">
+                    <input type="hidden" name="Options[@i].OptionKey" value="@Model.Options[i].OptionKey" />
+                    <input type="hidden" name="Options[@i].DisplayOrder" value="@(i + 1)" />
+                    <input type="text"
+                           name="Options[@i].OptionText"
+                           value="@Model.Options[i].OptionText"
+                           class="form-control"
+                           placeholder="Enter option @Model.Options[i].OptionKey" />
+                </div>
+            </div>
+        }
+        <div class="form-text">Select the radio button next to the correct answer. Correct answers are hidden on the student paper.</div>
+    </div>
+</form>

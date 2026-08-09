@@ -1,0 +1,73 @@
+@model IEnumerable<SchoolManagment.Models.Assessment>
+@{
+    ViewData["Title"] = "Assessments";
+    var selectedClassId = ViewBag.SelectedClassId as int?;
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Assessments</h2>
+    <a class="btn btn-primary" asp-action="Create" asp-route-classId="@selectedClassId">Add Assessment</a>
+</div>
+
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Filter by Class</label>
+            <select name="classId" class="form-select" asp-items="ViewBag.Classes">
+                <option value="">All Classes</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No assessments yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Max</th>
+                        <th>Weight</th>
+                        <th>Date</th>
+                        <th>Marks Status</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@(item.AssessmentTypeRef?.Name ?? item.AssessmentType)</td>
+                        <td>@item.Class?.Name</td>
+                        <td>@item.Subject?.Name</td>
+                        <td>@item.MaxMarks</td>
+                        <td>@item.Weightage%</td>
+                        <td>@item.AssessmentDate.ToString("yyyy-MM-dd")</td>
+                        <td><span class="badge text-bg-secondary">@item.MarksWorkflowStatus</span></td>
+                        <td>@item.Status</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id"
+                               onclick="return confirm('Delete this assessment?');">Delete</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

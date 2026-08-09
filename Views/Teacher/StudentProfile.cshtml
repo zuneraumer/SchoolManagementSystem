@@ -1,0 +1,46 @@
+@model SchoolManagment.Models.Student
+@{
+    ViewData["Title"] = "Student Profile";
+    var className = Model.Class == null
+        ? "-"
+        : (string.IsNullOrEmpty(Model.Class.Section) ? Model.Class.Name : $"{Model.Class.Name} - {Model.Class.Section}");
+}
+
+<div class="d-flex justify-content-between align-items-center page-title">
+    <h2 class="mb-0">Student Profile</h2>
+    <a class="btn btn-outline-secondary" asp-action="Students">Back</a>
+</div>
+
+<div class="card-panel" style="max-width:720px;">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Name</dt>
+        <dd class="col-sm-8">@Model.FullName</dd>
+        <dt class="col-sm-4">Roll / Reg No</dt>
+        <dd class="col-sm-8">@Model.RollNumber</dd>
+        <dt class="col-sm-4">Class</dt>
+        <dd class="col-sm-8">@className</dd>
+        <dt class="col-sm-4">Gender</dt>
+        <dd class="col-sm-8">@Model.Gender</dd>
+        <dt class="col-sm-4">Status</dt>
+        <dd class="col-sm-8">@Model.Status</dd>
+        <dt class="col-sm-4">Guardian</dt>
+        <dd class="col-sm-8">@(Model.GuardianName ?? "—")</dd>
+        <dt class="col-sm-4">Guardian Contact</dt>
+        <dd class="col-sm-8">@(Model.GuardianPhone ?? "—")</dd>
+        <dt class="col-sm-4">Phone</dt>
+        <dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+        <dt class="col-sm-4">Email</dt>
+        <dd class="col-sm-8">@(Model.Email ?? "—")</dd>
+        <dt class="col-sm-4">Subjects</dt>
+        <dd class="col-sm-8">
+            @if (Model.StudentSubjects.Any())
+            {
+                @string.Join(", ", Model.StudentSubjects.Select(ss => ss.Subject?.Name).Where(n => !string.IsNullOrEmpty(n)))
+            }
+            else
+            {
+                <span>—</span>
+            }
+        </dd>
+    </dl>
+</div>

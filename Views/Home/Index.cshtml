@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+@* Guests are redirected to Login by HomeController. Authenticated users go to their dashboard. *@
+<div class="hero-home">
+    <h1 class="display-6">School Management System</h1>
+    <p class="lead mb-4">Redirecting…</p>
+    <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Go to Login</a>
+</div>

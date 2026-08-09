@@ -1,0 +1,78 @@
+@model IEnumerable<SchoolManagment.Controllers.ExamReportsController.SubjectReportRow>
+@{
+    ViewData["Title"] = "Subject-wise Report";
+    dynamic? stats = ViewBag.Stats;
+}
+
+<h2 class="page-title">Subject-wise Examination Report</h2>
+<div class="card-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Class</label>
+            <select name="classId" class="form-select" asp-items="ViewBag.Classes" onchange="this.form.submit()">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Subject</label>
+            <select name="subjectId" class="form-select" asp-items="ViewBag.Subjects">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Generate</button>
+        </div>
+    </form>
+</div>
+
+@if (stats != null)
+{
+    <div class="card-panel mb-3">
+        <div class="row text-center">
+            <div class="col"><strong>Highest</strong><div>@stats.Highest</div></div>
+            <div class="col"><strong>Lowest</strong><div>@stats.Lowest</div></div>
+            <div class="col"><strong>Average</strong><div>@stats.Average</div></div>
+            <div class="col"><strong>Pass %</strong><div>@stats.PassPercentage</div></div>
+            <div class="col"><strong>Fail %</strong><div>@stats.FailPercentage</div></div>
+        </div>
+    </div>
+}
+
+<div class="card-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">Select class and subject to generate the report.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Roll</th>
+                        <th>Student</th>
+                        <th>Max</th>
+                        <th>Obtained</th>
+                        <th>%</th>
+                        <th>Grade</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.RollNumber</td>
+                        <td>@r.StudentName</td>
+                        <td>@r.MaxMarks</td>
+                        <td>@r.ObtainedMarks</td>
+                        <td>@r.Percentage</td>
+                        <td>@r.Grade</td>
+                        <td>@r.PassFail</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

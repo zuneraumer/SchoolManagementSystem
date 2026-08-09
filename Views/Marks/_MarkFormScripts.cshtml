@@ -1,0 +1,75 @@
+<script>
+    (function () {
+        const classSelect = document.getElementById('ClassId');
+        const subjectSelect = document.getElementById('SubjectId');
+        const studentSelect = document.getElementById('StudentId');
+        const assessmentSelect = document.getElementById('AssessmentId');
+        const maxMarksHint = document.getElementById('maxMarksHint');
+        const selectedSubjectId = '@Model.SubjectId';
+        const selectedStudentId = '@Model.StudentId';
+        const selectedAssessmentId = '@Model.AssessmentId';
+
+        function fillSelect(select, items, valueKey, textKey, selectedValue, placeholder) {
+            select.innerHTML = `<option value="">${placeholder}</option>`;
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item[valueKey];
+                opt.textContent = item[textKey];
+                if (item.maxMarks !== undefined) {
+                    opt.dataset.maxMarks = item.maxMarks;
+                }
+                if (String(item[valueKey]) === String(selectedValue)) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+        }
+
+        function updateMaxMarksHint() {
+            const selected = assessmentSelect.options[assessmentSelect.selectedIndex];
+            const max = selected?.dataset?.maxMarks;
+            maxMarksHint.textContent = max ? `Maximum marks: ${max}` : '';
+        }
+
+        async function loadClassLookups(classId) {
+            if (!classId) {
+                fillSelect(subjectSelect, [], 'id', 'name', '', '-- Select Subject --');
+                fillSelect(studentSelect, [], 'id', 'name', '', '-- Select Student --');
+                fillSelect(assessmentSelect, [], 'id', 'name', '', '-- Select Assessment --');
+                maxMarksHint.textContent = '';
+                return;
+            }
+
+            const [subjectsRes, studentsRes] = await Promise.all([
+                fetch(`/Marks/GetSubjectsByClass?classId=${classId}`),
+                fetch(`/Marks/GetStudentsByClass?classId=${classId}`)
+            ]);
+            fillSelect(subjectSelect, await subjectsRes.json(), 'id', 'name', selectedSubjectId, '-- Select Subject --');
+            fillSelect(studentSelect, await studentsRes.json(), 'id', 'name', selectedStudentId, '-- Select Student --');
+            await loadAssessments(classId, subjectSelect.value || selectedSubjectId);
+        }
+
+        async function loadAssessments(classId, subjectId) {
+            if (!classId || !subjectId) {
+                fillSelect(assessmentSelect, [], 'id', 'name', '', '-- Select Assessment --');
+                maxMarksHint.textContent = '';
+                return;
+            }
+
+            const res = await fetch(`/Marks/GetAssessments?classId=${classId}&subjectId=${subjectId}`);
+            const assessments = await res.json();
+            fillSelect(assessmentSelect, assessments, 'id', 'name', selectedAssessmentId, '-- Select Assessment --');
+            updateMaxMarksHint();
+        }
+
+        classSelect?.addEventListener('change', function () {
+            loadClassLookups(this.value);
+        });
+
+        subjectSelect?.addEventListener('change', function () {
+            loadAssessments(classSelect.value, this.value);
+        });
+
+        assessmentSelect?.addEventListener('change', updateMaxMarksHint);
+    })();
+</script>

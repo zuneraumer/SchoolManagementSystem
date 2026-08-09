@@ -1,0 +1,20 @@
+@model SchoolManagment.Models.ViewModels.EmailTemplatePreviewViewModel
+@{
+    ViewData["Title"] = "Preview Template";
+}
+
+<h2 class="page-title">Preview: @Model.TemplateKey</h2>
+<div class="card-panel">
+    <p><strong>Subject:</strong> @Model.Subject</p>
+    @if (Model.MissingVariables.Any())
+    {
+        <div class="alert alert-warning">Missing sample variables: @string.Join(", ", Model.MissingVariables)</div>
+    }
+    <div class="border rounded p-3 bg-white mb-3">@Html.Raw(Model.HtmlBody)</div>
+    @if (!string.IsNullOrEmpty(Model.PlainTextBody))
+    {
+        <pre class="small bg-light p-3">@Model.PlainTextBody</pre>
+    }
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+    <a class="btn btn-outline-primary" asp-action="Index">Back</a>
+</div>
